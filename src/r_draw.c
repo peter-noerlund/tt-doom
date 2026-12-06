@@ -476,7 +476,8 @@ void R_DrawSpan (void)
     const lighttable_t* colormap = ds_colormap;
     const byte* source = ds_source;
     const boolean* valid_x = g_valid_x;
-    for (int x = ds_x1; x != ds_x2; ++x)
+    int x2 = ds_x2;
+    for (int x = ds_x1; x != x2; ++x)
     {
 	if (valid_x[x])
 	{
