@@ -257,31 +257,30 @@ __attribute__((naked)) int __mulsi3(int a, int b)
         // Absolute values
         "srai t0, a0, 31\n"
         "xor a0, a0, t0\n"
-        "sub a0, a0, t0\n"
+        "sub a2, a0, t0\n"
         "srai t0, a1, 31\n"
         "xor a1, a1, t0\n"
         "sub a1, a1, t0\n"
 
         // Swap for optimization
-        "bgeu a0, a1, .Lmulsi3Init\n"
-        "mv t0, a0\n"
-        "mv a0, a1\n"
+        "bgeu a1, a2, .Lmulsi3Init\n"
+        "mv t0, a2\n"
+        "mv a2, a1\n"
         "mv a1, t0\n"
 
         // Loop setup
         ".Lmulsi3Init:\n"
-        "mv a2, a0\n"
         "li a0, 0\n"
 
         // Loop
         ".Lmulsi3Loop:\n"
-        "andi a3, a1, 1\n"
+        "andi a3, a2, 1\n"
         "beqz a3, .Lmulsi3Shift\n"
-        "add a0, a0, a2\n"
+        "add a0, a0, a1\n"
         ".Lmulsi3Shift:\n"
-        "srli a1, a1, 1\n"
-        "slli a2, a2, 1\n"
-        "bnez a1, .Lmulsi3Loop\n"
+        "srli a2, a2, 1\n"
+        "slli a1, a1, 1\n"
+        "bnez a2, .Lmulsi3Loop\n"
 
         // Restore sign
         "bgez a4, .Lmulsi3Done\n"
