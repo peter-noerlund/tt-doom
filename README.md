@@ -21,4 +21,5 @@ The plan is to at least support the following:
 | `afca50e8` |  0.524 |  0.534 |  0.519 | Faster memcpy/mmeset                                                 |
 | `e329a7a4` |  0.539 |  0.547 |  0.532 | Skip invisible columns in `R_DrawMaskedColumn` and `R_DrawVisSprite` |
 | `b0b649c7` |  0.542 |  0.551 |  0.535 | Skip range checks                                                    |
-
+| `e1d72da8` |  0.570 |  0.576 |  0.559 | Removed global from `R_DrawSpan` loop                                |
+| `fd83f2a6` |  0.661 |  0.666 |  0.634 | Skip rendering span on indivisible lines                             |
