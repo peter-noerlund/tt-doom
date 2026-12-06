@@ -219,6 +219,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -DDOOMGENERIC_RESX=320
             -DDOOMGENERIC_RESY=200
             -DTT_WIDTH=128
+            -DTT_HEIGHT=96
             ${TT_EXTRA_ARGS}
             -DTT_IMP
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src

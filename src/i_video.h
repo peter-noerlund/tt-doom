@@ -21,6 +21,7 @@
 #define __I_VIDEO__
 
 #include "doomtype.h"
+#include "m_fixed.h"
 
 // Screen width and height.
 
@@ -34,6 +35,11 @@
 // Screen height used for "stretch" scale functions.
 
 #define SCREENHEIGHT_4_3 240
+
+#define FRACWIDTH   (SCREENWIDTH << FRACBITS)
+#define FRACHEIGHT  (SCREENHEIGHT << FRACBITS)
+#define TT_SCALE_X  (FRACWIDTH / TT_WIDTH)
+#define TT_SCALE_Y  (FRACHEIGHT / TT_HEIGHT)
 
 #define MAX_MOUSE_BUTTONS 8
 

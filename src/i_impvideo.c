@@ -81,16 +81,24 @@ void I_SetPalette(uint8_t* palette)
 
 void I_FinishUpdate()
 {
-    static const uint8_t offsets[8] = {0, 2, 5, 7, 10, 12, 15, 17};
+    static const uint8_t offsets[8] = {
+        0,
+        TT_SCALE_X >> FRACBITS,
+        (2 * TT_SCALE_X) >> FRACBITS,
+        (3 * TT_SCALE_X) >> FRACBITS,
+        (4 * TT_SCALE_X) >> FRACBITS,
+        (5 * TT_SCALE_X) >> FRACBITS,
+        (6 * TT_SCALE_X) >> FRACBITS,
+        (7 * TT_SCALE_X) >> FRACBITS
+    };
     uint32_t* dst = s_doom_screen_buffer;
-    const byte* src = I_VideoBuffer;
 
-    src += 4 * 320; // Skip the first 4 lines
-
-    for (int y = 4; y != 196; y += 2)
+    fixed_t y = 0;
+    while (y < FRACHEIGHT)
     {
+        const byte* src = I_VideoBuffer + (y >> FRACBITS) * SCREENWIDTH;
         // Each chunk of 20 pixels is encoded into a group of 8 pixels. Probably room for optimizations
-        for (int x = 0; x != 320; x += 20)
+        for (int x = 0; x != SCREENWIDTH; x += (TT_SCALE_X * 8) >> FRACBITS)
         {
             uint8_t pixels[8];
 
@@ -220,10 +228,10 @@ void I_FinishUpdate()
 
             *dst++ = chunk;
 
-            src += 20;
+            src += (TT_SCALE_X * 8) >> FRACBITS;
         }
 
-        src += 320;
+        y += TT_SCALE_Y;
     }
     
     set_active_screen_buffer(s_doom_screen_buffer);
