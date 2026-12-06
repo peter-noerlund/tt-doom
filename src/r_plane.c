@@ -131,6 +131,11 @@ R_MapPlane
     }
 #endif
 
+    if (!g_valid_y[y])
+    {
+        return;
+    }
+
     if (planeheight != cachedheight[y])
     {
 	cachedheight[y] = planeheight;
@@ -330,12 +335,12 @@ R_MakeSpans
 {
     while (t1 < t2 && t1<=b1)
     {
-	R_MapPlane (t1,spanstart[t1],x-1);
+	R_MapPlane(t1, spanstart[t1], x - 1);
 	t1++;
     }
     while (b1 > b2 && b1>=t1)
     {
-	R_MapPlane (b1,spanstart[b1],x-1);
+	R_MapPlane(b1, spanstart[b1], x - 1);
 	b1--;
     }
 	

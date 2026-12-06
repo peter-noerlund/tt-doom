@@ -25,21 +25,18 @@
 #include "deh_main.h"
 
 #include "i_system.h"
+#include "i_video.h"
 #include "z_zone.h"
 #include "w_wad.h"
 
 #include "r_local.h"
+#include "r_draw.h"
 
 // Needs access to LFB (guess what).
 #include "v_video.h"
 
 // State.
 #include "doomstat.h"
-
-
-// ?
-#define MAXWIDTH			1120
-#define MAXHEIGHT			832
 
 // status bar height at bottom of screen
 #define SBARHEIGHT		32
@@ -64,6 +61,7 @@ byte*		ylookup[MAXHEIGHT];
 int		columnofs[MAXWIDTH];
 
 boolean	g_valid_x[MAXWIDTH];
+boolean g_valid_y[MAXHEIGHT];
 
 
 // Color tables for different players,
@@ -536,11 +534,17 @@ R_InitBuffer
 #define TT_WIDTH SCREENWIDTH
 #endif // TT_WIDTH
 
-    fixed_t x_scale = (SCREENWIDTH << FRACBITS) / TT_WIDTH;
-    fixed_t fracwidth = SCREENWIDTH << FRACBITS;
-    for (fixed_t x = 0; x < fracwidth; x += x_scale)
+    for (fixed_t x = 0; x < FRACWIDTH; x += TT_SCALE_X)
     {
 	g_valid_x[x >> FRACBITS] = true;
+    }
+
+#ifndef TT_HEIGHT
+#define TT_HEIGHT SCREENHEIGHT
+#endif // TT_HEIGHT
+    for (fixed_t y = 0; y < FRACHEIGHT; y += TT_SCALE_Y)
+    {
+        g_valid_y[y >> FRACBITS] = true;
     }
 } 
  
