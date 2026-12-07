@@ -167,6 +167,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/init_imp.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_mulsi3.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_fixedmul.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impvideo.c
         ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c
