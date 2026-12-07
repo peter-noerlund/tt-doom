@@ -34,8 +34,9 @@ FixedMul:
 
     # Add multiplicand to product
     add t0, t0, a3  # lo += lo
-    sltu t2, t0, a3 # carry
-    add t1, t1, t2  # hi += carry
+    bgeu t0, a3, .Lno_carry
+    addi t1, t1, 1  # hi += carry
+.Lno_carry:
     add t1, t1, a4  # hi += hi
 .Lno_add:
 
@@ -55,8 +56,8 @@ FixedMul:
     not t0, t0
     not t1, t1
     addi t0, t0, 1
-    sltu t2, t0, 1
-    add t1, t1, t2
+    bnez t0, .Lno_sign
+    addi t1, t1, 1
 .Lno_sign:
 
     # Shift FRACBITS
