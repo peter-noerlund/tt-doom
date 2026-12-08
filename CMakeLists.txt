@@ -122,6 +122,11 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
     target_compile_options(create-tables PRIVATE -Wall -W -Wextra -Wpedantic)
 endif()
 
+add_executable(create-fixedmul-table tools/create_fixedmul_table.c)
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
+    target_compile_options(create-fixedmul-table PRIVATE -Wall -W -Wextra -Wpedantic)
+endif()
+
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/doom1_wad.c
     COMMAND $<TARGET_FILE:file-to-c> ${DOOM1_WAD} ${CMAKE_CURRENT_BINARY_DIR}/doom1_wad.c ${CMAKE_CURRENT_BINARY_DIR}/doom1_wad.h doom1_wad
@@ -185,6 +190,12 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         DEPENDS $<TARGET_FILE:create-tables>
     )
 
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
+        COMMAND $<TARGET_FILE:create-fixedmul-table> ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S 4
+        DEPENDS $<TARGET_FILE:create-fixedmul-table>
+    )
+
     set(TT_EXTRA_ARGS "")
     if (TT_BENCHMARK)
         set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_BENCHMARK "-DTT_BENCHMARK_DEMO=\\\"${TT_BENCHMARK_DEMO}\\\"")
@@ -227,7 +238,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
             ${DOOM_SOURCES_IMP}
-        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
+        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
     )
 
     add_custom_command(

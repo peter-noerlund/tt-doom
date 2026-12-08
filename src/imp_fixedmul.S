@@ -60,95 +60,6 @@ FixedMul:
     lw t2, 0(t2)
     jr 0(t2)
 
-.Lmask0:    # 0000
-    beqz a2, .Lsign
-    .shift_mcand 4
-    j .Lloop
-
-.Lmask1:    # 0001
-    .add_and_shift_mcand 4
-    j .Lloop
-
-.Lmask2:    # 0010
-    .shift_mcand 1
-    .add_and_shift_mcand 3
-    j .Lloop
-
-.Lmask3:    # 0011
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 3
-    j .Lloop
-
-.Lmask4:    # 0100
-    .shift_mcand 2
-    .add_and_shift_mcand 2
-    j .Lloop
-
-.Lmask5:    # 0101
-    .add_and_shift_mcand 2
-    .add_and_shift_mcand 2
-    j .Lloop
-
-.Lmask6:    # 0110
-    .shift_mcand 1
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 2
-    j .Lloop
-
-.Lmask7:    # 0111
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 2
-    j .Lloop
-
-.Lmask8:    # 1000
-    .shift_mcand 3
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.Lmask9:    # 1001
-    .add_and_shift_mcand 3
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.LmaskA:    # 1010
-    .shift_mcand 1
-    .add_and_shift_mcand 2
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.LmaskB:    #1011
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 2
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.LmaskC:    #1100
-    .shift_mcand 2
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.LmaskD:    #1101
-    .add_and_shift_mcand 2
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.LmaskE:    #1110
-    .shift_mcand 1
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    j .Lloop
-
-.LmaskF:    #1111
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    .add_and_shift_mcand 1
-    j .Lloop
-
 .Lsign:
     bgez a5, .Lno_sign
     not t0, t0
@@ -166,20 +77,5 @@ FixedMul:
     lw s0, -4(sp)
     ret
 
-.Ltable:
-    .word   .Lmask0
-    .word   .Lmask1
-    .word   .Lmask2
-    .word   .Lmask3
-    .word   .Lmask4
-    .word   .Lmask5
-    .word   .Lmask6
-    .word   .Lmask7
-    .word   .Lmask8
-    .word   .Lmask9
-    .word   .LmaskA
-    .word   .LmaskB
-    .word   .LmaskC
-    .word   .LmaskD
-    .word   .LmaskE
-    .word   .LmaskF
+.include "imp_fixedmul_table.S"
+
