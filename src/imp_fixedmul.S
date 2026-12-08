@@ -1,5 +1,6 @@
     .section .text
     .globl FixedMul
+    .type FixedMul, @function
 
 .macro .shift_mcand, count
     slli a4, a4, \count
