@@ -94,6 +94,14 @@ void I_FinishUpdate()
     uint32_t* dst = s_doom_screen_buffer;
 
     fixed_t y = 0;
+
+
+    const uint8_t* colors = s_colors;
+    const uint8_t* chrominance_table = g_chrominance_table;
+    const uint8_t (*chrominance_division_table)[8] = g_chrominance_division_table;
+    const uint16_t *summable_table = g_summable_table;
+    const uint8_t (*summable_division_table)[16] = g_summable_division_table;
+    const uint8_t (*color_distance_table)[64] = g_color_distance_table;
     while (y < FRACHEIGHT)
     {
         const byte* src = I_VideoBuffer + (y >> FRACBITS) * SCREENWIDTH;
@@ -108,7 +116,7 @@ void I_FinishUpdate()
             int slow = 0;
             for (int i = 0; i != 8; ++i)
             {
-                uint8_t c = s_colors[src[offsets[i]]];
+                uint8_t c = colors[src[offsets[i]]];
                 pixels[i] = c;
                 if (slow || c == 0)
                 {
@@ -145,14 +153,14 @@ void I_FinishUpdate()
                     }
                     else
                     {
-                        uint8_t chrominance = g_chrominance_table[c];
+                        uint8_t chrominance = chrominance_table[c];
                         chrominances[i] = chrominance;
                         total_chrominance += chrominance;
                         chrominance_count++;
                     }
                 }
 
-                uint8_t avg_chrominance = chrominance_count == 0 ? 0 : g_chrominance_division_table[total_chrominance][chrominance_count - 1];
+                uint8_t avg_chrominance = chrominance_count == 0 ? 0 : chrominance_division_table[total_chrominance][chrominance_count - 1];
 
                 uint16_t summable_color1 = 0;
                 uint16_t summable_color2 = 0;
@@ -167,7 +175,7 @@ void I_FinishUpdate()
                     {
                         continue;
                     }
-                    uint16_t summable_color = g_summable_table[c];
+                    uint16_t summable_color = summable_table[c];
                     if (chrominances[dx] < avg_chrominance)
                     {
                         summable_color1 += summable_color;
@@ -184,9 +192,9 @@ void I_FinishUpdate()
 
                 uint8_t colors[4];
                 colors[0] = 0;
-                colors[1] = count1 == 0 ? 0 : g_summable_division_table[summable_color1][count1 - 1];
-                colors[2] = count2 == 0 ? 0 : g_summable_division_table[summable_color2][count2 - 1];
-                colors[3] = count3 == 0 ? 0 : g_summable_division_table[summable_color3][count3 - 1];
+                colors[1] = count1 == 0 ? 0 : summable_division_table[summable_color1][count1 - 1];
+                colors[2] = count2 == 0 ? 0 : summable_division_table[summable_color2][count2 - 1];
+                colors[3] = count3 == 0 ? 0 : summable_division_table[summable_color3][count3 - 1];
 
                 chunk = ((uint32_t)colors[2] << 24) | ((uint32_t)colors[1] << 16);
                 for (int dx = 0; dx != 8; ++dx)
@@ -206,10 +214,10 @@ void I_FinishUpdate()
                     if (c == 4)
                     {
                         c = 0;
-                        uint8_t best_error = g_color_distance_table[0][p];
+                        uint8_t best_error = color_distance_table[0][p];
                         for (int i = 1; i != 4; ++i)
                         {
-                            uint8_t error = g_color_distance_table[colors[i]][p];
+                            uint8_t error = color_distance_table[colors[i]][p];
                             if (error < best_error)
                             {
                                 c = i;
