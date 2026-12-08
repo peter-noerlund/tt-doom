@@ -192,7 +192,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
 
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
-        COMMAND $<TARGET_FILE:create-fixedmul-table> ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S 4
+        COMMAND $<TARGET_FILE:create-fixedmul-table> ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S 8
         DEPENDS $<TARGET_FILE:create-fixedmul-table>
     )
 

@@ -53,8 +53,8 @@ FixedMul:
 
 .Lloop:
     # Check multiplier bit
-    andi t2, a2, 0xF
-    srli a2, a2, 4
+    andi t2, a2, 0xFF
+    srli a2, a2, 8
     slli t2, t2, 2
     add t2, t2, s0
     lw t2, 0(t2)
