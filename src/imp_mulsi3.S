@@ -37,8 +37,7 @@ __mulsi3:
 
     # Restore sign
     bgez a4, .Lno_sign
-    not a0, a0
-    addi a0, a0, 1
+    neg a0, a0
 .Lno_sign:
 
     ret

@@ -63,9 +63,8 @@ FixedMul:
 
 .Lsign:
     bgez a5, .Lno_sign
-    not t0, t0
+    neg t0, t0
     not t1, t1
-    addi t0, t0, 1
     bnez t0, .Lno_sign
     addi t1, t1, 1
 .Lno_sign:
