@@ -6,6 +6,7 @@ project(tt-doom LANGUAGES C)
 
 option(TT_BENCHMARK "Run benchmark" OFF)
 option(TT_ECALL_QUIT "Call ecall on quit" OFF)
+option(TT_ASAN "Enable address sanitizer" OFF)
 
 set(TT_BENCHMARK_DEMO "demo1" CACHE STRING "Benchmark demo")
 
@@ -143,7 +144,11 @@ if(X11_FOUND)
     add_executable(doomgeneric-xlib
         src/doomgeneric_xlib.c
     )
-    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=256 SCREENHEIGHT=192 DOOMGENERIC_RESX=256 DOOMGENERIC_RESY=192 TT_WIDTH=256 TT_HEIGHT=192)
+    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=256 SCREENHEIGHT=192 DOOMGENERIC_RESX=256 DOOMGENERIC_RESY=192)
+    if(TT_ENABLE_ASAN)
+        target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
+	target_link_libraries(doomgeneric-xlib PRIVATE asan)
+    endif()
     target_link_libraries(doomgeneric-xlib PRIVATE doom-base X11::X11)
 endif()
 

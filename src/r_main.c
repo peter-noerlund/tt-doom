@@ -104,6 +104,11 @@ lighttable_t*		zlight[LIGHTLEVELS][MAXLIGHTZ];
 // bumped light from gun blasts
 int			extralight;			
 
+fixed_t g_vga_to_screen_x[SCREENWIDTH_VGA];
+short int g_vga_to_screen_x_int[SCREENWIDTH_VGA];
+
+fixed_t g_vga_to_screen_y[SCREENHEIGHT_VGA];
+short int g_vga_to_screen_y_int[SCREENHEIGHT_VGA];
 
 
 void (*colfunc) (void);
@@ -504,6 +509,29 @@ fixed_t R_ScaleFromGlobalAngle (angle_t visangle)
 //
 void R_InitTables (void)
 {
+    fixed_t x = 0;
+    fixed_t* fixed_ptr;
+    short int* int_ptr;
+
+    for (fixed_ptr = g_vga_to_screen_x, int_ptr = g_vga_to_screen_x_int;
+	 fixed_ptr != &g_vga_to_screen_x[SCREENWIDTH_VGA];
+	 ++fixed_ptr, ++int_ptr)
+    {
+        *fixed_ptr = x;
+	*int_ptr = x >> FRACBITS;
+        x += FRAC_SCALE_X;
+    }
+
+    fixed_t y = 0;
+    for (fixed_ptr = g_vga_to_screen_y, int_ptr = g_vga_to_screen_y_int;
+	 fixed_ptr != &g_vga_to_screen_y[SCREENHEIGHT_VGA];
+	 ++fixed_ptr, ++int_ptr)
+    {
+        *fixed_ptr = y;
+	*int_ptr = y >> FRACBITS;
+        y += FRAC_SCALE_Y;
+    }
+
     // UNUSED: now getting from tables.c
 #if 0
     int		i;
@@ -682,8 +710,8 @@ void R_ExecuteSetViewSize (void)
     }
     else
     {
-	scaledviewwidth = setblocks*32;
-	viewheight = (setblocks*168/10)&~7;
+	scaledviewwidth = SCREENWIDTH;
+	viewheight = ((168 * FRAC_SCALE_Y) >> FRACBITS);
     }
     
     detailshift = setdetail;

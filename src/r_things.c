@@ -349,11 +349,6 @@ void R_DrawMaskedColumn (column_t* column)
     int 	bottomscreen;
     fixed_t	basetexturemid;
 
-    if (!g_valid_x[dc_x])
-    {
-        return;
-    }
-	
     basetexturemid = dc_texturemid;
 	
     for ( ; column->topdelta != 0xff ; ) 
@@ -427,14 +422,8 @@ R_DrawVisSprite
     spryscale = vis->scale;
     sprtopscreen = centeryfrac - FixedMul(dc_texturemid,spryscale);
 
-    const boolean* valid_x = g_valid_x;
     for (dc_x=vis->x1 ; dc_x<=vis->x2 ; dc_x++, frac += vis->xiscale)
     {
-        if (!valid_x[dc_x])
-        {
-            continue;
-        }
-
 	texturecolumn = frac>>FRACBITS;
 #ifdef RANGECHECK
 	if (texturecolumn < 0 || texturecolumn >= SHORT(patch->width))

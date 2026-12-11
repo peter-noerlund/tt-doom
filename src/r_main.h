@@ -21,6 +21,7 @@
 #define __R_MAIN__
 
 #include "d_player.h"
+#include "i_video.h"
 #include "r_data.h"
 
 
@@ -48,6 +49,12 @@ extern int		validcount;
 
 extern int		linecount;
 extern int		loopcount;
+
+extern fixed_t g_vga_to_screen_x[SCREENWIDTH_VGA];
+extern short int g_vga_to_screen_x_int[SCREENWIDTH_VGA];
+
+extern fixed_t g_vga_to_screen_y[SCREENHEIGHT_VGA];
+extern short int g_vga_to_screen_y_int[SCREENHEIGHT_VGA];
 
 
 //
@@ -82,7 +89,7 @@ extern lighttable_t*	fixedcolormap;
 // Blocky/low detail mode.
 //B remove this?
 //  0 = high, 1 = low
-extern	int		detailshift;	
+extern int		detailshift;
 
 
 //

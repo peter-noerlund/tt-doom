@@ -60,12 +60,6 @@ int		viewwindowy;
 byte*		ylookup[MAXHEIGHT]; 
 int		columnofs[MAXWIDTH];
 
-boolean	g_valid_x[MAXWIDTH];
-boolean g_valid_y[MAXHEIGHT];
-fixed_t g_vga_to_screen_x[SCREENWIDTH_VGA];
-fixed_t g_vga_to_screen_y[SCREENHEIGHT_VGA];
-
-
 // Color tables for different players,
 //  translate a limited part to another
 //  (color ramps used for  suit colors).
@@ -108,11 +102,6 @@ void R_DrawColumn (void)
     byte*		dest; 
     fixed_t		frac;
     fixed_t		fracstep;	 
-
-    if (!g_valid_x[dc_x])
-    {
-	return;
-    }
 
     count = dc_yh - dc_yl; 
 
@@ -251,11 +240,6 @@ void R_DrawFuzzColumn (void)
     fixed_t		frac;
     fixed_t		fracstep;	 
 
-    if (!g_valid_x[dc_x])
-    {
-	return;
-    }
-
     // Adjust borders. Low... 
     if (!dc_yl) 
 	dc_yl = 1;
@@ -330,11 +314,6 @@ void R_DrawTranslatedColumn (void)
     fixed_t		frac;
     fixed_t		fracstep;
 
-    if (!g_valid_x[dc_x])
-    {
-	return;
-    }
- 
     count = dc_yh - dc_yl; 
     if (count < 0) 
 	return; 
@@ -475,25 +454,17 @@ void R_DrawSpan (void)
 
     const lighttable_t* colormap = ds_colormap;
     const byte* source = ds_source;
-    const boolean* valid_x = g_valid_x;
     int x2 = ds_x2;
     for (int x = ds_x1; x != x2; ++x)
     {
-	if (valid_x[x])
-	{
-	    // Calculate current texture index in u,v.
-       	    ytemp = (position >> 4) & 0x0fc0;
-       	    xtemp = (position >> 26);
-       	    spot = xtemp | ytemp;
+	// Calculate current texture index in u,v.
+	ytemp = (position >> 4) & 0x0fc0;
+	xtemp = (position >> 26);
+	spot = xtemp | ytemp;
 
-	    // Lookup pixel from flat texture tile,
-	    //  re-index using light/colormap.
-	    *dest++ = colormap[source[spot]];
-	}
-	else
-	{
-	    dest++;
-	}
+	// Lookup pixel from flat texture tile,
+	//  re-index using light/colormap.
+	*dest++ = colormap[source[spot]];
 
         position += step;
     }
@@ -531,23 +502,6 @@ R_InitBuffer
     // Preclaculate all row offsets.
     for (i=0 ; i<height ; i++) 
 	ylookup[i] = I_VideoBuffer + (i+viewwindowy)*SCREENWIDTH; 
-
-#ifndef TT_WIDTH
-#define TT_WIDTH SCREENWIDTH
-#endif // TT_WIDTH
-
-    for (fixed_t x = 0; x < FRACWIDTH; x += TT_SCALE_X)
-    {
-	g_valid_x[x >> FRACBITS] = true;
-    }
-
-#ifndef TT_HEIGHT
-#define TT_HEIGHT SCREENHEIGHT
-#endif // TT_HEIGHT
-    for (fixed_t y = 0; y < FRACHEIGHT; y += TT_SCALE_Y)
-    {
-        g_valid_y[y >> FRACBITS] = true;
-    }
 } 
  
  

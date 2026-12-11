@@ -32,6 +32,7 @@
 #include "i_video.h"
 #include "m_bbox.h"
 #include "m_misc.h"
+#include "r_main.h"
 #include "v_video.h"
 #include "w_wad.h"
 #include "z_zone.h"
@@ -86,34 +87,43 @@ void V_CopyRect(int srcx, int srcy, byte *source,
                 int width, int height,
                 int destx, int desty)
 { 
-    byte *src;
-    byte *dest; 
- 
 #ifdef RANGECHECK 
     if (srcx < 0
-     || srcx + width > SCREENWIDTH
+     || srcx + width > SCREENWIDTH_VGA
      || srcy < 0
-     || srcy + height > SCREENHEIGHT 
+     || srcy + height > SCREENHEIGHT_VGA
      || destx < 0
-     || destx + width > SCREENWIDTH
+     || destx + width > SCREENWIDTH_VGA
      || desty < 0
-     || desty + height > SCREENHEIGHT)
+     || desty + height > SCREENHEIGHT_VGA)
     {
         I_Error ("Bad V_CopyRect");
     }
 #endif 
 
     V_MarkRect(destx, desty, width, height); 
- 
-    src = source + SCREENWIDTH * srcy + srcx; 
-    dest = dest_screen + SCREENWIDTH * desty + destx; 
 
-    for ( ; height>0 ; height--) 
-    { 
-        memcpy(dest, src, width); 
-        src += SCREENWIDTH; 
-        dest += SCREENWIDTH; 
-    } 
+    int src_x = g_vga_to_screen_x_int[srcx];
+    int src_y = g_vga_to_screen_y_int[srcy];
+
+    int min_dst_x = g_vga_to_screen_x_int[destx];
+    int max_dst_x = g_vga_to_screen_x_int[destx + width];
+    int count = max_dst_x - min_dst_x;
+
+    int min_dst_y = g_vga_to_screen_y_int[desty];
+
+    int max_dst_y = g_vga_to_screen_y_int[desty + height - 1];
+
+    const byte* src = source + SCREENWIDTH * src_y + src_x;
+    byte* dst = dest_screen + SCREENWIDTH * min_dst_y + min_dst_x;
+    byte* dst_end = dest_screen + SCREENWIDTH * max_dst_y + min_dst_x;
+
+    while (dst <= dst_end)
+    {
+	memcpy(dst, src, count);
+	src += SCREENWIDTH;
+	dst += SCREENWIDTH;
+    }
 } 
  
 //
@@ -136,16 +146,15 @@ void V_SetPatchClipCallback(vpatchclipfunc_t func)
 // Masks a column based masked pic to the screen. 
 //
 
-static int _run = 0;
+static int _done = 0;
 
 void V_DrawPatch(int x, int y, patch_t *patch)
-{ 
-    if (_run)
+{
+    if (_done)
     {
 	return;
     }
-    _run = 1;
-    printf("V_DrawPatch(%i, %i, {width=%hi height=%hi leftoffset=%hi topoffset=%hi})\n", x, y, patch->width, patch->height, patch->leftoffset, patch->topoffset);
+    _done = 1;
     y -= SHORT(patch->topoffset);
     x -= SHORT(patch->leftoffset);
 
@@ -180,13 +189,12 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 	while (column->topdelta != 0xFF)
 	{
 	    const byte* src = (const byte*)column + 3;
-	    int screen_y = g_vga_to_screen_y[y + (int)column->topdelta] >> FRACBITS;
-	    byte* column_dest = dest + screen_y;
+	    int screen_y = g_vga_to_screen_y_int[y + (int)column->topdelta];
+	    byte* column_dest = dest + screen_y * SCREENWIDTH;
+	    fixed_t max_column_y = (fixed_t)column->length << FRACBITS;
 
-	    for (fixed_t column_y = 0; column_y < column->length << FRACBITS; column_y += FRAC_INV_SCALE_Y)
+	    for (fixed_t column_y = 0; column_y < max_column_y; column_y += FRAC_INV_SCALE_Y)
 	    {
-		printf("(%i,%i) = (%f,%f)\n", screen_x, screen_y, (float)x + (float)col / 65536.0, (float)y + (float)column->topdelta + (float)column_y / 65536.0);
-
 		*column_dest = src[column_y >> FRACBITS];
 		column_dest += SCREENWIDTH;
 

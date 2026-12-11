@@ -46,13 +46,8 @@
 #define FRACHEIGHT  (SCREENHEIGHT << FRACBITS)
 #define FRACSCALE_X ((SCREENWIDTH_VGA << FRACBITS) / SCREENWIDTH)
 #define FRACSCALE_Y ((SCREENHEIGHT_VGA << FRACBITS) / SCREENHEIGHT)
-#define TT_SCALE_X  (FRACWIDTH / TT_WIDTH)
-#define TT_SCALE_Y  (FRACHEIGHT / TT_HEIGHT)
 
 #define MAX_MOUSE_BUTTONS 8
-
-extern int g_vga_to_screen_x[SCREENWIDTH_VGA];
-extern int g_vga_to_screen_y[SCREENHEIGHT_VGA];
 
 typedef struct
 {

@@ -131,11 +131,6 @@ R_MapPlane
     }
 #endif
 
-    if (!g_valid_y[y])
-    {
-        return;
-    }
-
     if (planeheight != cachedheight[y])
     {
 	cachedheight[y] = planeheight;

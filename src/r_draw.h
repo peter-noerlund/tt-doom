@@ -23,9 +23,6 @@
 #define MAXWIDTH			1120
 #define MAXHEIGHT			832
 
-extern boolean g_valid_x[MAXWIDTH];
-extern boolean g_valid_y[MAXHEIGHT];
-
 extern lighttable_t*	dc_colormap;
 extern int		dc_x;
 extern int		dc_yl;
