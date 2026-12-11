@@ -62,6 +62,8 @@ int		columnofs[MAXWIDTH];
 
 boolean	g_valid_x[MAXWIDTH];
 boolean g_valid_y[MAXHEIGHT];
+fixed_t g_vga_to_screen_x[SCREENWIDTH_VGA];
+fixed_t g_vga_to_screen_y[SCREENHEIGHT_VGA];
 
 
 // Color tables for different players,

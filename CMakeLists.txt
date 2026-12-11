@@ -38,7 +38,6 @@ set(DOOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_cdmus.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_endoom.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_joystick.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/i_scale.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_sound.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_system.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_timer.c
@@ -144,7 +143,7 @@ if(X11_FOUND)
     add_executable(doomgeneric-xlib
         src/doomgeneric_xlib.c
     )
-    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE)
+    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=256 SCREENHEIGHT=192 DOOMGENERIC_RESX=256 DOOMGENERIC_RESY=192 TT_WIDTH=256 TT_HEIGHT=192)
     target_link_libraries(doomgeneric-xlib PRIVATE doom-base X11::X11)
 endif()
 
@@ -229,8 +228,10 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -T${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.ld
             -DNDEBUG
             -D_DEFAULT_SOURCE
-            -DDOOMGENERIC_RESX=320
-            -DDOOMGENERIC_RESY=200
+            -DDOOMGENERIC_RESX=128
+            -DDOOMGENERIC_RESY=96
+            -DSCREENWIDTH=128
+            -DSCREENHEIGHT=96
             -DTT_WIDTH=128
             -DTT_HEIGHT=96
             ${TT_EXTRA_ARGS}

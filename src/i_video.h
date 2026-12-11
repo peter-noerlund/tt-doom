@@ -25,23 +25,34 @@
 
 // Screen width and height.
 
-#define SCREENWIDTH  320
-#define SCREENHEIGHT 200
+#define SCREENWIDTH_VGA 320
+#define SCREENHEIGHT_VGA 200
 
-// Screen width used for "squash" scale functions
+#ifndef SCREENWIDTH
+#define SCREENWIDTH  SCREENWIDTH_VGA
+#endif // SCREENWIDTH
 
-#define SCREENWIDTH_4_3 256
+#ifndef SCREENHEIGHT
+#define SCREENHEIGHT SCREENHEIGHT_VGA
+#endif // SCREENHEIGHT
 
-// Screen height used for "stretch" scale functions.
+#define FRAC_INV_SCALE_X ((SCREENWIDTH_VGA << FRACBITS) / SCREENWIDTH)
+#define FRAC_SCALE_X ((SCREENWIDTH << FRACBITS) / SCREENWIDTH_VGA)
 
-#define SCREENHEIGHT_4_3 240
+#define FRAC_INV_SCALE_Y ((SCREENHEIGHT_VGA << FRACBITS) / SCREENHEIGHT)
+#define FRAC_SCALE_Y ((SCREENHEIGHT << FRACBITS) / SCREENHEIGHT_VGA)
 
 #define FRACWIDTH   (SCREENWIDTH << FRACBITS)
 #define FRACHEIGHT  (SCREENHEIGHT << FRACBITS)
+#define FRACSCALE_X ((SCREENWIDTH_VGA << FRACBITS) / SCREENWIDTH)
+#define FRACSCALE_Y ((SCREENHEIGHT_VGA << FRACBITS) / SCREENHEIGHT)
 #define TT_SCALE_X  (FRACWIDTH / TT_WIDTH)
 #define TT_SCALE_Y  (FRACHEIGHT / TT_HEIGHT)
 
 #define MAX_MOUSE_BUTTONS 8
+
+extern int g_vga_to_screen_x[SCREENWIDTH_VGA];
+extern int g_vga_to_screen_y[SCREENHEIGHT_VGA];
 
 typedef struct
 {

@@ -62,7 +62,7 @@ static void write_chrominance_division_table(FILE* file, const char* name)
 }
 
 
-inline uint8_t diff(uint8_t a, uint8_t b)
+static uint8_t diff(uint8_t a, uint8_t b)
 {
     return a < b ? b - a : a - b;
 }

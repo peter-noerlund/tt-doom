@@ -204,6 +204,20 @@ void cmap_to_fb(uint8_t *out, uint8_t *in, int in_pixels)
 
 void I_InitGraphics (void)
 {
+    fixed_t x = 0;
+    for (int* ptr = g_vga_to_screen_x; ptr != &g_vga_to_screen_x[SCREENWIDTH_VGA]; ++ptr)
+    {
+        *ptr = x;
+        x += FRAC_SCALE_X;
+    }
+
+    fixed_t y = 0;
+    for (int* ptr = g_vga_to_screen_y; ptr != &g_vga_to_screen_y[SCREENHEIGHT_VGA]; ++ptr)
+    {
+        *ptr = y;
+        y += FRAC_SCALE_Y;
+    }
+
     int i, gfxmodeparm;
     char *mode;
 

@@ -136,16 +136,16 @@ void V_SetPatchClipCallback(vpatchclipfunc_t func)
 // Masks a column based masked pic to the screen. 
 //
 
+static int _run = 0;
+
 void V_DrawPatch(int x, int y, patch_t *patch)
 { 
-    int count;
-    int col;
-    column_t *column;
-    byte *desttop;
-    byte *dest;
-    byte *source;
-    int w;
-
+    if (_run)
+    {
+	return;
+    }
+    _run = 1;
+    printf("V_DrawPatch(%i, %i, {width=%hi height=%hi leftoffset=%hi topoffset=%hi})\n", x, y, patch->width, patch->height, patch->leftoffset, patch->topoffset);
     y -= SHORT(patch->topoffset);
     x -= SHORT(patch->leftoffset);
 
@@ -158,9 +158,9 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 
 #ifdef RANGECHECK
     if (x < 0
-     || x + SHORT(patch->width) > SCREENWIDTH
+     || x + SHORT(patch->width) > SCREENWIDTH_VGA
      || y < 0
-     || y + SHORT(patch->height) > SCREENHEIGHT)
+     || y + SHORT(patch->height) > SCREENHEIGHT_VGA)
     {
         I_Error("Bad V_DrawPatch x=%i y=%i patch.width=%i patch.height=%i topoffset=%i leftoffset=%i", x, y, patch->width, patch->height, patch->topoffset, patch->leftoffset);
     }
@@ -168,29 +168,36 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 
     V_MarkRect(x, y, SHORT(patch->width), SHORT(patch->height));
 
-    col = 0;
-    desttop = dest_screen + y * SCREENWIDTH + x;
+    fixed_t width = (fixed_t)patch->width << FRACBITS;
 
-    w = SHORT(patch->width);
+    int screen_x = g_vga_to_screen_x[x] >> FRACBITS;
+    byte* dest = dest_screen + screen_x;
 
-    for ( ; col<w ; x++, col++, desttop++)
+    for (fixed_t col = 0; col < width; col += FRAC_INV_SCALE_X)
     {
-        column = (column_t *)((byte *)patch + LONG(patch->columnofs[col]));
+	const column_t* column = (const column_t*)((const byte*)patch + LONG(patch->columnofs[col >> FRACBITS]));
 
-        // step through the posts in a column
-        while (column->topdelta != 0xff)
-        {
-            source = (byte *)column + 3;
-            dest = desttop + column->topdelta*SCREENWIDTH;
-            count = column->length;
+	while (column->topdelta != 0xFF)
+	{
+	    const byte* src = (const byte*)column + 3;
+	    int screen_y = g_vga_to_screen_y[y + (int)column->topdelta] >> FRACBITS;
+	    byte* column_dest = dest + screen_y;
 
-            while (count--)
-            {
-                *dest = *source++;
-                dest += SCREENWIDTH;
-            }
-            column = (column_t *)((byte *)column + column->length + 4);
-        }
+	    for (fixed_t column_y = 0; column_y < column->length << FRACBITS; column_y += FRAC_INV_SCALE_Y)
+	    {
+		printf("(%i,%i) = (%f,%f)\n", screen_x, screen_y, (float)x + (float)col / 65536.0, (float)y + (float)column->topdelta + (float)column_y / 65536.0);
+
+		*column_dest = src[column_y >> FRACBITS];
+		column_dest += SCREENWIDTH;
+
+		screen_y++;
+	    }
+
+	    column = (const column_t*)((const byte*)column + 4 + column->length);
+	}
+
+	dest++;
+	screen_x++;
     }
 }
 
