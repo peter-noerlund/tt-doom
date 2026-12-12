@@ -146,15 +146,8 @@ void V_SetPatchClipCallback(vpatchclipfunc_t func)
 // Masks a column based masked pic to the screen. 
 //
 
-static int _done = 0;
-
 void V_DrawPatch(int x, int y, patch_t *patch)
 {
-    if (_done)
-    {
-	return;
-    }
-    _done = 1;
     y -= SHORT(patch->topoffset);
     x -= SHORT(patch->leftoffset);
 
