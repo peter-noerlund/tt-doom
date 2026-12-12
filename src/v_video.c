@@ -176,6 +176,8 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 
 void V_DrawPatchFlipped(int x, int y, patch_t *patch)
 {
+    // TODO
+
     int count;
     int col; 
     column_t *column; 
