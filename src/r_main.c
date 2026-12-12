@@ -35,7 +35,7 @@
 #include "r_local.h"
 #include "r_sky.h"
 
-
+#include "st_stuff.h"
 
 
 
@@ -711,7 +711,7 @@ void R_ExecuteSetViewSize (void)
     else
     {
 	scaledviewwidth = SCREENWIDTH;
-	viewheight = ((168 * FRAC_SCALE_Y) >> FRACBITS);
+	viewheight = SCREENHEIGHT - ST_HEIGHT;
     }
     
     detailshift = setdetail;
