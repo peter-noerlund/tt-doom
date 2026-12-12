@@ -107,14 +107,10 @@ extern int key_menu_confirm;
 extern int key_menu_abort;
 
 extern int key_menu_help;
-extern int key_menu_save;
-extern int key_menu_load;
 extern int key_menu_volume;
 extern int key_menu_detail;
-extern int key_menu_qsave;
 extern int key_menu_endgame;
 extern int key_menu_messages;
-extern int key_menu_qload;
 extern int key_menu_quit;
 extern int key_menu_gamma;
 
