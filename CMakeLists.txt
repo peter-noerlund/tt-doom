@@ -144,7 +144,7 @@ if(X11_FOUND)
     add_executable(doomgeneric-xlib
         src/doomgeneric_xlib.c
     )
-    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=256 SCREENHEIGHT=192 DOOMGENERIC_RESX=256 DOOMGENERIC_RESY=192)
+    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
     if(TT_ENABLE_ASAN)
         target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
 	target_link_libraries(doomgeneric-xlib PRIVATE asan)
