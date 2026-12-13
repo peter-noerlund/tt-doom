@@ -27,9 +27,9 @@
 
 // Size of statusbar.
 // Now sensitive for scaling.
-#define ST_HEIGHT	((32 * SCREENHEIGHT) / 200)
-#define ST_WIDTH	SCREENWIDTH
-#define ST_Y		(SCREENHEIGHT - ST_HEIGHT)
+#define ST_HEIGHT	32
+#define ST_WIDTH	SCREENWIDTH_VGA
+#define ST_Y		(SCREENHEIGHT_VGA - ST_HEIGHT)
 
 
 //

@@ -711,7 +711,7 @@ void R_ExecuteSetViewSize (void)
     else
     {
 	scaledviewwidth = SCREENWIDTH;
-	viewheight = SCREENHEIGHT - ST_HEIGHT;
+	viewheight = TO_SCREEN_Y(ST_Y);
     }
     
     detailshift = setdetail;

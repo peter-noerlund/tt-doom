@@ -70,49 +70,39 @@ void V_MarkRect(int x, int y, int width, int height)
 
 //
 // V_CopyRect 
+// Copy unscaled buffer into scaled buffer
 // 
 void V_CopyRect(int srcx, int srcy, byte *source,
                 int width, int height,
                 int destx, int desty)
-{ 
-#ifdef RANGECHECK 
-    if (srcx < 0
-     || srcx + width > SCREENWIDTH_VGA
-     || srcy < 0
-     || srcy + height > SCREENHEIGHT_VGA
-     || destx < 0
-     || destx + width > SCREENWIDTH_VGA
-     || desty < 0
-     || desty + height > SCREENHEIGHT_VGA)
+{
+    destx = g_vga_to_screen_x_int[destx];
+    desty = g_vga_to_screen_y_int[desty];
+
+    const byte* src = source + srcy * SCREENWIDTH_VGA + srcx;
+    byte* dest = dest_screen + desty * SCREENWIDTH + destx;
+
+    fixed_t f_x = (fixed_t)srcx << FRACBITS;
+    fixed_t f_y = (fixed_t)srcy << FRACBITS;
+    fixed_t f_width = (fixed_t)width << FRACBITS;
+    fixed_t f_height = (fixed_t)height << FRACBITS;
+
+    while (f_y < f_height)
     {
-        I_Error ("Bad V_CopyRect");
+	const byte* pixel_src = &src[(f_y >> FRACBITS) * SCREENWIDTH_VGA];
+	byte* pixel_dest = dest;
+	for (fixed_t x = f_x; x < f_width; x += FRAC_INV_SCALE_X)
+	{
+	    *pixel_dest++ = pixel_src[x >> FRACBITS];
+	}
+
+	f_y += FRAC_INV_SCALE_Y;
+	
+	dest += SCREENWIDTH;
     }
-#endif 
 
-    V_MarkRect(destx, desty, width, height); 
-
-    int src_x = g_vga_to_screen_x_int[srcx];
-    int src_y = g_vga_to_screen_y_int[srcy];
-
-    int min_dst_x = g_vga_to_screen_x_int[destx];
-    int max_dst_x = g_vga_to_screen_x_int[destx + width];
-    int count = max_dst_x - min_dst_x;
-
-    int min_dst_y = g_vga_to_screen_y_int[desty];
-
-    int max_dst_y = g_vga_to_screen_y_int[desty + height - 1];
-
-    const byte* src = source + SCREENWIDTH * src_y + src_x;
-    byte* dst = dest_screen + SCREENWIDTH * min_dst_y + min_dst_x;
-    byte* dst_end = dest_screen + SCREENWIDTH * max_dst_y + min_dst_x;
-
-    while (dst <= dst_end)
-    {
-	memcpy(dst, src, count);
-	src += SCREENWIDTH;
-	dst += SCREENWIDTH;
-    }
-} 
+    //V_MarkRect(destx, desty, width, height); 
+}
 
 //
 // V_DrawPatch
@@ -165,6 +155,37 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 
 	dest++;
 	screen_x++;
+    }
+}
+
+void V_DrawPatchVGA(int x, int y, const patch_t* patch)
+{
+    x -= patch->leftoffset;
+    y -= patch->topoffset;
+
+    int width = patch->width;
+
+    byte* dest_top = dest_screen + y * SCREENWIDTH_VGA + x;
+    for (int col = 0; col != width; col++)
+    {
+	const column_t* column = (const column_t*)((const byte*)patch + patch->columnofs[col]);
+
+	while (column->topdelta != 0xFF)
+	{
+	    const byte* src = (const byte*)column + 3;
+	    byte* dest = dest_top + column->topdelta * SCREENWIDTH_VGA;
+	    int count = column->length;
+
+	    while (count--)
+	    {
+		*dest = *src++;
+		dest += SCREENWIDTH;
+	    }
+
+	    column = (const column_t*)((const byte*)column + column->length + 4);
+	}
+
+	dest_top++;
     }
 }
 
