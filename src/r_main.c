@@ -733,8 +733,8 @@ void R_ExecuteSetViewSize (void)
     R_InitTextureMapping ();
     
     // psprite scales
-    pspritescale = FRACUNIT*viewwidth/SCREENWIDTH;
-    pspriteiscale = FRACUNIT*SCREENWIDTH/viewwidth;
+    pspritescale = FRACUNIT * viewwidth / SCREENWIDTH_VGA;
+    pspriteiscale = FRACUNIT * SCREENWIDTH_VGA / viewwidth;
     
     // thing clipping
     for (i=0 ; i<viewwidth ; i++)
