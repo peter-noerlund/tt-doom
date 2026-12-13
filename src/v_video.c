@@ -179,7 +179,7 @@ void V_DrawPatchVGA(int x, int y, const patch_t* patch)
 	    while (count--)
 	    {
 		*dest = *src++;
-		dest += SCREENWIDTH;
+		dest += SCREENWIDTH_VGA;
 	    }
 
 	    column = (const column_t*)((const byte*)column + column->length + 4);
