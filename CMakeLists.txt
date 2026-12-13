@@ -94,7 +94,6 @@ set(DOOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/w_wad.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/z_zone.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/w_file_stdc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/i_input.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric.c
     ${CMAKE_CURRENT_BINARY_DIR}/doom1_wad.c
 )
@@ -135,6 +134,7 @@ add_custom_command(
 
 add_executable(doomgeneric-linuxvt
     src/doomgeneric_linuxvt.c
+    src/i_input.c
     src/mus2mid.c
 )
 target_compile_definitions(doomgeneric-linuxvt PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE)
@@ -143,11 +143,12 @@ target_link_libraries(doomgeneric-linuxvt PRIVATE doom-base)
 if(X11_FOUND)
     add_executable(doomgeneric-xlib
         src/doomgeneric_xlib.c
+        src/i_input.c
     )
     target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
     if(TT_ENABLE_ASAN)
         target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
-	target_link_libraries(doomgeneric-xlib PRIVATE asan)
+        target_link_libraries(doomgeneric-xlib PRIVATE asan)
     endif()
     target_link_libraries(doomgeneric-xlib PRIVATE doom-base X11::X11)
 endif()
@@ -158,6 +159,7 @@ if(SDL2_FOUND AND SDL2_mixer_FOUND)
         src/mus2mid.c
         src/i_sdlmusic.c
         src/i_sdlsound.c
+        src/i_input.c
     )
     target_compile_definitions(doomgeneric-sdl PRIVATE FEATURE_SOUND)
     target_link_libraries(doomgeneric-sdl PRIVATE doom-base SDL2::SDL2 SDL2_mixer::SDL2_mixer)
@@ -166,6 +168,7 @@ endif()
 if(WIN32)
     add_executable(doomgeneric-win
         src/doomgeneric_win.c
+        src/i_input.c
     )
     target_compile_definitions(doomgeneric-win PRIVATE SNDSERV _DEFAULT_SOURCE)
     target_link_libraries(doomgeneric-win PRIVATE gdi32)
@@ -177,6 +180,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/init_imp.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_mulsi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_fixedmul.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impinput.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impvideo.c
         ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c

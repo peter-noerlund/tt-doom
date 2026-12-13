@@ -2,13 +2,11 @@
 
 #include "doomgeneric_imp.h"
 #include "imp_tables.h"
+#include "i_input.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-void I_GetEvent(void);
-void I_InitInput(void);
 
 int usegamma = 0;
 
