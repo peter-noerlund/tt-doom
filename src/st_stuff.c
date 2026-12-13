@@ -420,10 +420,10 @@ void ST_refreshBackground(void)
     {
         V_UseBuffer(st_backing_screen);
 
-	V_DrawPatch(ST_X, 0, sbar);
+	V_DrawPatchVGA(ST_X, 0, sbar);
 
 	if (netgame)
-	    V_DrawPatch(ST_FX, 0, faceback);
+	    V_DrawPatchVGA(ST_FX, 0, faceback);
 
         V_RestoreBuffer();
 
