@@ -24,3 +24,4 @@ The plan is to at least support the following:
 | `e1d72da8` |  0.570 |  0.576 |  0.559 | Removed global from `R_DrawSpan` loop                                |
 | `fd83f2a6` |  0.661 |  0.666 |  0.634 | Skip rendering span on invisible lines                               |
 | `736f4c6e` |  0.706 |  0.712 |  0.678 | Process 8 bits/loop in FixedMul                                      |
+| `00fc0503` |  1.037 |  1.029 |  0.981 | Refactored to make entire engine run at reduced resolution           |
