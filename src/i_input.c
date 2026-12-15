@@ -283,7 +283,7 @@ void I_GetEvent(void)
     unsigned char key;
 
     
-	while (DG_GetKey(&pressed, &key))
+    while (DG_GetKey(&pressed, &key))
     {
         UpdateShiftStatus(pressed, key);
 
