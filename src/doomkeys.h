@@ -93,5 +93,7 @@
 #define KEYP_EQUALS     KEY_EQUALS
 #define KEYP_ENTER      KEY_ENTER
 
+#define KEY_NEXT_WEAPON	'e'
+
 #endif          // __DOOMKEYS__
 

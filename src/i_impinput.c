@@ -26,7 +26,7 @@ typedef enum snes_button_e
 struct snes_mapping_s
 {
     snes_button_t snes_button;
-    uint16_t doom_key;
+    char doom_key;
 };
 
 static const struct snes_mapping_s mapping[] = {
@@ -36,7 +36,7 @@ static const struct snes_mapping_s mapping[] = {
     {SNES_RIGHT, KEY_RIGHTARROW},
     {SNES_A, KEY_ENTER},
     {SNES_B, KEY_RSHIFT},
-//    {SNES_X, NEXT_WEAPON},
+    {SNES_X, KEY_NEXT_WEAPON},
     {SNES_Y, KEY_FIRE},
     {SNES_L, KEY_STRAFE_L},
     {SNES_R, KEY_STRAFE_R},
