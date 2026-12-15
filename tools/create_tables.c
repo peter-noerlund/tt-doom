@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -181,6 +182,23 @@ static void write_summable_division_table(FILE* file, const char* name)
     fputs("\n};\n", file);
 }
 
+static void write_audio_table(FILE* file, const char* name)
+{
+    fprintf(file, "const uint32_t %s[128] = {\n", name);
+
+    double key = 33.5;
+    for (int i = 1; i != 128; ++i)
+    {
+	double freq = pow(2.0, (key - 49) / 12.0) * 440.0;
+	double value = (double)TT_FREQUENCY * 1000000.0 / 2.0 / freq;
+	fprintf(file, "    %i%c // %i Hz\n", (int)value, i == 127 ? ' ' : ',', 65000000 / 2 / (int)value);
+
+	key += 0.5;
+    }
+
+    fputs("\n};\n", file);
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 3)
@@ -207,7 +225,8 @@ int main(int argc, char** argv)
         "extern const uint8_t g_chrominance_division_table[265][8]; // Convert RGB222 to chrominance\n"
         "extern const uint8_t g_color_distance_table[64][64]; // Calculate distance between two RGB222 colors\n"
         "extern const uint16_t g_summable_table[64]; // Expand RGB222 to RGB555 without adjusting color\n"
-        "extern const uint8_t g_summable_division_table[32768][16]; // Divide RGB555 with value (index 0 is 1)\n",
+        "extern const uint8_t g_summable_division_table[32768][16]; // Divide RGB555 with value (index 0 is 1)\n"
+	"extern const uint32_t g_audio_table[128]; // Audio device values for PC speaker sound\n",
         file
     );
     fclose(file);
@@ -227,6 +246,7 @@ int main(int argc, char** argv)
     write_color_distance_table(file, "g_color_distance_table");
     write_summable_table(file, "g_summable_table");
     write_summable_division_table(file, "g_summable_division_table");
+    write_audio_table(file, "g_audio_table");
 
     return EXIT_SUCCESS;
 }

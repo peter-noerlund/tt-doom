@@ -7,8 +7,10 @@ project(tt-doom LANGUAGES C)
 option(TT_BENCHMARK "Run benchmark" OFF)
 option(TT_ECALL_QUIT "Call ecall on quit" OFF)
 option(TT_ASAN "Enable address sanitizer" OFF)
+option(TT_SOUND "Enable sound" OFF)
 
 set(TT_BENCHMARK_DEMO "demo1" CACHE STRING "Benchmark demo")
+set(TT_FREQUENCY 65 CACHE STRING "CPU frequency in MHz")
 
 find_package(doom1wad CONFIG REQUIRED)
 find_package(riscv-compiler CONFIG)
@@ -39,7 +41,6 @@ set(DOOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_cdmus.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_endoom.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_joystick.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/i_sound.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_system.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_timer.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memio.c
@@ -101,6 +102,8 @@ set(DOOM_SOURCES
 add_library(doom-base INTERFACE)
 target_sources(doom-base INTERFACE
     ${DOOM_SOURCES}
+    src/i_sound.c
+    src/i_input.c
     src/i_video.c
 )
 target_include_directories(doom-base INTERFACE ${CMAKE_CURRENT_BINARY_DIR})
@@ -117,8 +120,10 @@ endif()
 target_include_directories(encode-font PRIVATE tools)
 
 add_executable(create-tables tools/create_tables.c)
+target_compile_definitions(create-tables PRIVATE TT_FREQUENCY=${TT_FREQUENCY})
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
     target_compile_options(create-tables PRIVATE -Wall -W -Wextra -Wpedantic)
+    target_link_libraries(create-tables PRIVATE m)
 endif()
 
 add_executable(create-fixedmul-table tools/create_fixedmul_table.c)
@@ -134,10 +139,9 @@ add_custom_command(
 
 add_executable(doomgeneric-linuxvt
     src/doomgeneric_linuxvt.c
-    src/i_input.c
     src/mus2mid.c
 )
-target_compile_definitions(doomgeneric-linuxvt PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE)
+target_compile_definitions(doomgeneric-linuxvt PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE)
 target_link_libraries(doomgeneric-linuxvt PRIVATE doom-base)
 
 if(X11_FOUND)
@@ -145,7 +149,7 @@ if(X11_FOUND)
         src/doomgeneric_xlib.c
         src/i_input.c
     )
-    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
+    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
     if(TT_ENABLE_ASAN)
         target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
         target_link_libraries(doomgeneric-xlib PRIVATE asan)
@@ -170,7 +174,7 @@ if(WIN32)
         src/doomgeneric_win.c
         src/i_input.c
     )
-    target_compile_definitions(doomgeneric-win PRIVATE SNDSERV _DEFAULT_SOURCE)
+    target_compile_definitions(doomgeneric-win PRIVATE _DEFAULT_SOURCE)
     target_link_libraries(doomgeneric-win PRIVATE gdi32)
 endif()
 
@@ -181,6 +185,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_mulsi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_fixedmul.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impinput.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impsound.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impvideo.c
         ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c
@@ -204,12 +209,15 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         DEPENDS $<TARGET_FILE:create-fixedmul-table>
     )
 
-    set(TT_EXTRA_ARGS "")
+    set(TT_EXTRA_ARGS "-DTT_FREQUENCY=${TT_FREQUENCY}")
     if (TT_BENCHMARK)
         set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_BENCHMARK "-DTT_BENCHMARK_DEMO=\\\"${TT_BENCHMARK_DEMO}\\\"")
     endif()
     if (TT_ECALL_QUIT)
         set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ECALL_QUIT)
+    endif()
+    if(TT_ENABLE_SOUND)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_SOUND)
     endif()
 
     add_custom_command(

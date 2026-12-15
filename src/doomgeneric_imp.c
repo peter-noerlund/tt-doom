@@ -5,6 +5,7 @@
 
 #include "doomgeneric.h"
 #include "font_imp.h"
+#include "i_impsound.h"
 
 #define DEVICE_TIMER    0
 #define DEVICE_INPUT    1
@@ -36,7 +37,11 @@ void interrupt_handler()
 {
     ++s_tick_count;
 
-    s_devices[DEVICE_TIMER] = 65000;
+#ifdef TT_ENABLE_SOUND
+    I_SoundCallback();
+#endif // TT_ENABLE_SOUND
+
+    s_devices[DEVICE_TIMER] = TT_FREQUENCY * 1000;
 }
 
 inline void set_csr_flags(uint16_t csr, uint32_t flags)
@@ -246,7 +251,7 @@ void DG_Init()
     set_csr_flags(CSR_MIE, MIE_TIMER);          // Enable timer interrupt
     set_csr_flags(CSR_MSTATUS, MSTATUS_MIE);    // Enable interrupts globally
 
-    s_devices[DEVICE_TIMER] = 65000; // Run timer at 1ms interval
+    s_devices[DEVICE_TIMER] = TT_FREQUENCY * 1000; // Run timer at 1ms interval
 
     // Frame buffer is actually 128x96, but we run at 128x80
 }
