@@ -35,16 +35,11 @@
 static uint32_t basetime = 0;
 
 
-int I_GetTicks(void)
-{
-	return DG_GetTicksMs();
-}
-
 int  I_GetTime (void)
 {
     uint32_t ticks;
 
-    ticks = I_GetTicks();
+    ticks = DG_GetTicksMs();
 
     if (basetime == 0)
         basetime = ticks;
@@ -63,7 +58,7 @@ int I_GetTimeMS(void)
 {
     uint32_t ticks;
 
-    ticks = I_GetTicks();
+    ticks = DG_GetTicksMs();
 
     if (basetime == 0)
         basetime = ticks;

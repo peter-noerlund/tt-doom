@@ -12,14 +12,6 @@
 #define DEVICE_AUDIO    2
 #define DEVICE_VIDEO    3
 
-#define CSR_MSTATUS 0x300
-#define CSR_MIE 0x304
-#define CSR_MTVEC 0x305
-
-#define MSTATUS_MIE 0x8
-
-#define MIE_TIMER 0x80
-
 #define VIDEO_BUFFER_ALIGNMENT (64 * 128)
 
 #define SCREEN_BUFFER_NONE 0
@@ -32,22 +24,6 @@ static uint32_t* s_console_screen_buffer = NULL;
 static uint32_t* s_active_screen_buffer = NULL;
 static int s_console_line = 0;
 static int s_console_column = 0;
-
-void interrupt_handler()
-{
-    ++s_tick_count;
-
-#ifdef TT_ENABLE_SOUND
-    I_SoundCallback();
-#endif // TT_ENABLE_SOUND
-
-    s_devices[DEVICE_TIMER] = TT_FREQUENCY * 1000;
-}
-
-inline void set_csr_flags(uint16_t csr, uint32_t flags)
-{
-    __asm__ volatile ("csrs %0, %1" : : "i"(csr), "r"(flags));
-}
 
 uint32_t* allocate_screen_buffer(void)
 {
@@ -246,41 +222,28 @@ int close(int fd)
 
 void DG_Init()
 {
-    // Enable timer interrupts
-    set_csr_flags(CSR_MTVEC, 0x00000008);       // Just for show, it is hardcoded in hardware.
-    set_csr_flags(CSR_MIE, MIE_TIMER);          // Enable timer interrupt
-    set_csr_flags(CSR_MSTATUS, MSTATUS_MIE);    // Enable interrupts globally
-
-    s_devices[DEVICE_TIMER] = TT_FREQUENCY * 1000; // Run timer at 1ms interval
-
-    // Frame buffer is actually 128x96, but we run at 128x80
+    // TODO - Get rid of it
 }
 
 void DG_DrawFrame()
 {
+    // TODO - Get rid of it
 }
 
 void DG_SleepMs(uint32_t ms)
 {
-    uint32_t current_tick_count = s_tick_count;
-    uint32_t target_tick_count = current_tick_count + ms;
-
-    if (target_tick_count < current_tick_count)
-    {
-        // Timer overflows, so start by waiting until it overflows
-        while (s_tick_count > current_tick_count);
-    }
-
-    while (s_tick_count < target_tick_count);
+    // TODO - Get rid of it
 }
 
 uint32_t DG_GetTicksMs()
 {
+    // TODO - Get rid of it
     return (uint32_t)s_tick_count;
 }
 
 int DG_GetKey(int* pressed, unsigned char* doomKey)
 {
+    // TODO - Get rid of it
     (void)pressed;
     (void)doomKey;
     // TODO

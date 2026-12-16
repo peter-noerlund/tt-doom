@@ -42,7 +42,6 @@ set(DOOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_endoom.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_joystick.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i_system.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/i_timer.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/memio.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/m_argv.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/m_bbox.c
@@ -104,6 +103,7 @@ target_sources(doom-base INTERFACE
     ${DOOM_SOURCES}
     src/i_sound.c
     src/i_input.c
+    src/i_timer.c
     src/i_video.c
 )
 target_include_directories(doom-base INTERFACE ${CMAKE_CURRENT_BINARY_DIR})
@@ -186,6 +186,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_fixedmul.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impinput.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impsound.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_imptimer.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impvideo.c
         ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c

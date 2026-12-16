@@ -116,23 +116,6 @@ static int player_class;
 
 // 35 fps clock adjusted by offsetms milliseconds
 
-static int GetAdjustedTime(void)
-{
-    int time_ms;
-
-    time_ms = I_GetTimeMS();
-
-    if (new_sync)
-    {
-	// Use the adjustments from net_client.c only if we are
-	// using the new sync mode.
-
-        time_ms += (offsetms / FRACUNIT);
-    }
-
-    return (time_ms * TICRATE) / 1000;
-}
-
 static boolean BuildNewTic(void)
 {
     int	gameticdiv;
@@ -222,7 +205,7 @@ void NetUpdate (void)
 #endif
 
     // check time
-    nowtime = GetAdjustedTime() / ticdup;
+    nowtime = I_GetTime() / ticdup;
     newtics = nowtime - lasttime;
 
     lasttime = nowtime;
@@ -304,7 +287,7 @@ void D_ReceiveTic(ticcmd_t *ticcmds, boolean *players_mask)
 
 void D_StartGameLoop(void)
 {
-    lasttime = GetAdjustedTime() / ticdup;
+    printf("lasttime=%i\n", lasttime);
 }
 
 #if ORIGCODE
