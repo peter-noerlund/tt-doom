@@ -2,6 +2,7 @@
 
 #include "w_wad.h"
 #include "imp_tables.h"
+#include "i_impsound.h"
 
 #include <stddef.h>
 #include <string.h>

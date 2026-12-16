@@ -10,31 +10,73 @@
 
 #define TIMER_VALUE (TT_FREQUENCY * 1000000 / 140)
 
+#define X1_BACKUP   -1024
+#define X2_BACKUP   -1020
+#define X5_BACKUP   -1016
+#define X6_BACKUP   -1012
+#define X7_BACKUP   -1008
+#define X8_BACKUP   -1004
+#define X9_BACKUP   -1000
+#define X10_BACKUP  -996
+#define X11_BACKUP  -992
+#define X12_BACKUP  -988
+#define X13_BACKUP  -984
+#define X14_BACKUP  -980
+#define X15_BACKUP  -976
+#define TICS	    -972
+#define AUDIO_PTR   -968
+#define AUDIO_END   -964
+
     .globl _interrupt_handler
     .type _interrupt_handler, @function
 _interrupt_handler:
-    sw t0, -1024(gp)
-    sw t1, -1020(gp)
+    # Save state
+    sw x1, X1_BACKUP(gp)
+    sw x2, X2_BACKUP(gp)
 
-    lui t0, %hi(s_tics)
-    lw t1, %lo(s_tics)(t0)
-    addi t1, t1, 1
-    sw t1, %lo(s_tics)(t0)
+    # Increment tics
+    lw x1, TICS(gp)
+    addi x1, x1, 1
+    sw x1, TICS(gp)
 
-# TODO - Audio
+    # Rearm timer
+    lui x1, 0x02000
+    li x2, TIMER_VALUE
+    sw x2, 0(x1)
 
-    lui t0, 0x02000
-    li t1, TIMER_VALUE
-    sw t1, 0(t0)
+    # Get audio pointer
+    lw x1, AUDIO_PTR(gp)
+    lw x2, AUDIO_END(gp)
+    beq x1, x2, .Lno_audio
 
-    lw t1, -1020(gp)
-    lw t0, -1024(gp)
+    # Load sample and increment
+    lw x2, 0(x1)
+    addi x1, x1, 1
+    sw x1, AUDIO_PTR(gp)
+    j .Lwrite_audio
+
+.Lno_audio:
+    # No audio sample
+    mv x2, zero
+
+.Lwrite_audio:
+    # Write to audio device
+    lui x1, 0x02000
+    sw x2, 8(x1)
+
+    # Restore state
+    lw x2, X2_BACKUP(gp)
+    lw x1, X1_BACKUP(gp)
     mret
 
+###############################################################################
 
     .globl I_InitTimer
     .type I_InitTimer, @function
 I_InitTimer:
+    sw zero, AUDIO_PTR(gp)
+    sw zero, AUDIO_END(gp)
+
     li t0, MIE_TIMER
     csrs CSR_MIE, t0
     csrsi CSR_MSTATUS, MSTATUS_MIE
@@ -43,42 +85,48 @@ I_InitTimer:
     sw t1, 0(t0)
     ret
 
+###############################################################################
 
     .globl I_GetTime
     .type I_GetTime, @function
 I_GetTime:
-    lui a0, %hi(s_tics)
-    lw a0, %lo(s_tics)(a0)
+    lw a0, TICS(gp)
     srli a0, a0, 2
     ret
 
+###############################################################################
 
     .globl I_Sleep
     .type I_Sleep, @function
 I_Sleep:
-    beqz a0, 2f
-    lui t0, %hi(s_tics)
-    lw t1, %lo(s_tics)(t0)
+    beqz a0, .Lsleep_end
+    lw t0, TICS(gp)
+    srli t0, t0, 2
+
+.Lsleep_loop:
+    lw t1, TICS(gp)
     srli t1, t1, 2
-
-1:
-    lw t2, %lo(s_tics)(t0)
-    srli t2, t2, 2
-    beq t1, t2, 1b
+    beq t0, t1, .Lsleep_loop
     addi a0, a0, -1
-    bnez a0, 1b
+    bnez a0, .Lsleep_loop
 
-2:
+.Lsleep_end:
     ret
 
+###############################################################################
 
     .globl I_WaitVBL
     .type I_WaitVBL, @function
 I_WaitVBL:
     ret
 
+###############################################################################
 
-    .section .data
-s_tics:
-    .word	0
+    .globl set_audio
+    .type set_audio, @function
+set_audio:
+    sw a0, AUDIO_PTR(gp)
+    sw a1, AUDIO_END(gp)
+    ret
+
 
