@@ -186,12 +186,14 @@ static void write_audio_table(FILE* file, const char* name)
 {
     fprintf(file, "const uint32_t %s[128] = {\n", name);
 
+    fputs("         0, // disabled\n", file);
+
     double key = 33.5;
     for (int i = 1; i != 128; ++i)
     {
 	double freq = pow(2.0, (key - 49) / 12.0) * 440.0;
 	double value = (double)TT_FREQUENCY * 1000000.0 / 2.0 / freq;
-	fprintf(file, "    %i%c // %i Hz\n", (int)value, i == 127 ? ' ' : ',', 65000000 / 2 / (int)value);
+	fprintf(file, "    %6i%c // %i Hz\n", (int)value, i == 127 ? ' ' : ',', 65000000 / 2 / (int)value);
 
 	key += 0.5;
     }
