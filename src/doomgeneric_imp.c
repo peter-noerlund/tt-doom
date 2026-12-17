@@ -149,15 +149,11 @@ FILE* const stderr = &console_stdout;
 
 void _exit(int status)
 {
-
-#ifdef TT_ECALL_QUIT
-    __asm__ volatile (
-            "mv a1, %0\n"
-            "mv a0, zero\n"
-            "ecall" : : "r"(status));
-#else // TT_ECALL_QUIT
     (void)status;
-#endif // TT_ECALL_QUIT
+
+#ifdef TT_EBREAK_QUIT
+    __asm__ volatile ("ebreak");
+#endif // TT_EBREAK_QUIT
     for (;;);
 }
 

@@ -287,7 +287,6 @@ void D_ReceiveTic(ticcmd_t *ticcmds, boolean *players_mask)
 
 void D_StartGameLoop(void)
 {
-    printf("lasttime=%i\n", lasttime);
 }
 
 #if ORIGCODE

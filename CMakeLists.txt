@@ -5,9 +5,10 @@ list(APPEND CMAKE_PREFIX_PATH ${CMAKE_CURRENT_SOURCE_DIR})
 project(tt-doom LANGUAGES C)
 
 option(TT_BENCHMARK "Run benchmark" OFF)
-option(TT_ECALL_QUIT "Call ecall on quit" OFF)
+option(TT_EBREAK_QUIT "Call ebreak on quit" OFF)
 option(TT_ASAN "Enable address sanitizer" OFF)
-option(TT_SOUND "Enable sound" OFF)
+option(TT_ENABLE_SOUND "Enable sound" OFF)
+option(TT_ENABLE_DEBUG "Enable debug" OFF)
 
 set(TT_BENCHMARK_DEMO "demo1" CACHE STRING "Benchmark demo")
 set(TT_FREQUENCY 65 CACHE STRING "CPU frequency in MHz")
@@ -184,6 +185,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/init_imp.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_mulsi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_fixedmul.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_debug.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impinput.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impsound.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/i_imptimer.S
@@ -214,11 +216,14 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
     if (TT_BENCHMARK)
         set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_BENCHMARK "-DTT_BENCHMARK_DEMO=\\\"${TT_BENCHMARK_DEMO}\\\"")
     endif()
-    if (TT_ECALL_QUIT)
-        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ECALL_QUIT)
+    if (TT_EBREAK_QUIT)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_EBREAK_QUIT)
     endif()
     if(TT_ENABLE_SOUND)
         set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_SOUND)
+    endif()
+    if(TT_ENABLE_DEBUG)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_DEBUG)
     endif()
 
     add_custom_command(
@@ -246,8 +251,6 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -T${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.ld
             -DNDEBUG
             -D_DEFAULT_SOURCE
-            -DDOOMGENERIC_RESX=128
-            -DDOOMGENERIC_RESY=96
             -DSCREENWIDTH=128
             -DSCREENHEIGHT=96
             -DTT_WIDTH=128

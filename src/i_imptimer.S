@@ -26,6 +26,7 @@
 #define TICS	    -972
 #define AUDIO_PTR   -968
 #define AUDIO_END   -964
+#define AUDIO_TBL   -960
 
     .globl _interrupt_handler
     .type _interrupt_handler, @function
@@ -44,25 +45,38 @@ _interrupt_handler:
     li x2, TIMER_VALUE
     sw x2, 0(x1)
 
+#ifdef TT_ENABLE_SOUND
+
     # Get audio pointer
     lw x1, AUDIO_PTR(gp)
+    beqz x1, .Lno_audio
+
     lw x2, AUDIO_END(gp)
-    beq x1, x2, .Lno_audio
+    beq x1, x2, .Lstop_audio
 
     # Load sample and increment
-    lw x2, 0(x1)
+    lbu x2, 0(x1)
     addi x1, x1, 1
     sw x1, AUDIO_PTR(gp)
+    lw x1, AUDIO_TBL(gp)
+    slli x2, x2, 2
+    add x1, x1, x2
+    lw x2, 0(x1)
     j .Lwrite_audio
 
-.Lno_audio:
+.Lstop_audio:
     # No audio sample
     mv x2, zero
+    sw zero, AUDIO_PTR(gp)
+    sw zero, AUDIO_END(gp)
 
 .Lwrite_audio:
     # Write to audio device
     lui x1, 0x02000
     sw x2, 8(x1)
+
+.Lno_audio:
+#endif
 
     # Restore state
     lw x2, X2_BACKUP(gp)
@@ -76,6 +90,9 @@ _interrupt_handler:
 I_InitTimer:
     sw zero, AUDIO_PTR(gp)
     sw zero, AUDIO_END(gp)
+    lui t0, %hi(g_audio_table)
+    addi t0, t0, %lo(g_audio_table)
+    sw t0, AUDIO_TBL(gp)
 
     li t0, MIE_TIMER
     csrs CSR_MIE, t0
@@ -122,11 +139,33 @@ I_WaitVBL:
 
 ###############################################################################
 
-    .globl set_audio
-    .type set_audio, @function
-set_audio:
+    .globl imp_play_audio
+    .type imp_play_audio, @function
+imp_play_audio:
     sw a0, AUDIO_PTR(gp)
     sw a1, AUDIO_END(gp)
+    ret
+
+###############################################################################
+
+    .globl imp_stop_audio
+    .type imp_stop_audio, @function
+imp_stop_audio:
+    lw t0, AUDIO_END(gp)
+    sw t0, AUDIO_PTR(gp)
+    ret
+
+###############################################################################
+
+    .globl imp_playing
+    .type imp_playing, @function
+imp_playing:
+    li a0, 0
+    lw t0, AUDIO_PTR(gp)
+    lw t1, AUDIO_END(gp)
+    beq t0, t1, 1f
+    addi a0, a0, 1
+1:
     ret
 
 

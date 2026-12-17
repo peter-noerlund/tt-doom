@@ -103,7 +103,7 @@ static musicinfo_t *mus_playing = NULL;
 
 // Number of channels to use
 
-int snd_channels = 8;
+int snd_channels = 1;
 
 //
 // Initializes sound stuff, including volume

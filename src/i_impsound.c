@@ -3,26 +3,14 @@
 #include "w_wad.h"
 #include "imp_tables.h"
 #include "i_impsound.h"
+#include "z_zone.h"
 
 #include <stddef.h>
 #include <string.h>
 
-#define SOUND_DEVICE_ADDR 0x02000008
-
 int snd_musicdevice = SNDDEVICE_PCSPEAKER;
 
-static int s_sound_counter = 0;
-
-void I_SoundCallback(void)
-{
-    if (s_sound_counter != 7)
-    {
-	++s_sound_counter;
-	return;
-    }
-
-    s_sound_counter = 0;
-}
+static boolean s_sound_playing = 0;
 
 void I_InitSound(boolean use_sfx_prefix)
 {
@@ -53,22 +41,47 @@ void I_UpdateSoundParams(int channel, int vol, int sep)
 
 int I_StartSound(sfxinfo_t* sfxinfo, int channel, int vol, int sep)
 {
-    (void)sfxinfo;
     (void)channel;
     (void)vol;
     (void)sep;
-    return 0;
+
+    if (imp_playing())
+    {
+	return -1;
+    }
+
+    int lumpnum = sfxinfo->lumpnum;
+    const byte* data = W_CacheLumpNum(lumpnum, PU_STATIC);
+    unsigned int lumplen = W_LumpLength(lumpnum);
+
+    if (lumplen < 4 || data[0] != 0 || data[1] != 0)
+    {
+	return -1;
+    }
+
+    unsigned int sample_count = (unsigned int)data[2] | ((unsigned int)data[3] << 8);
+    if (lumplen < 4 + sample_count)
+    {
+	return -1;
+    }
+
+    const uint8_t* audio_ptr = (const uint8_t*)data + 4;
+    const uint8_t* audio_end = audio_ptr + sample_count;
+
+    imp_play_audio(audio_ptr, audio_end);
+    return channel;
 }
 
 void I_StopSound(int channel)
 {
     (void)channel;
+    imp_stop_audio();
 }
 
 boolean I_SoundIsPlaying(int channel)
 {
     (void)channel;
-    return 0;
+    return imp_playing();
 }
 
 void I_PrecacheSounds(sfxinfo_t* sounds, int num_sounds)
