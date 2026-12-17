@@ -7,7 +7,7 @@ project(tt-doom LANGUAGES C)
 option(TT_BENCHMARK "Run benchmark" OFF)
 option(TT_EBREAK_QUIT "Call ebreak on quit" OFF)
 option(TT_ASAN "Enable address sanitizer" OFF)
-option(TT_ENABLE_SOUND "Enable sound" OFF)
+option(TT_ENABLE_SOUND "Enable sound" ON)
 option(TT_ENABLE_DEBUG "Enable debug" OFF)
 
 set(TT_BENCHMARK_DEMO "demo1" CACHE STRING "Benchmark demo")
