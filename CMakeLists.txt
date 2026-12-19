@@ -16,8 +16,6 @@ set(TT_FREQUENCY 65 CACHE STRING "CPU frequency in MHz")
 find_package(doom1wad CONFIG REQUIRED)
 find_package(riscv-compiler CONFIG)
 find_package(riscv-picolibc CONFIG)
-find_package(SDL2)
-find_package(SDL2_mixer)
 find_package(X11)
 
 set(DOOM_SOURCES 
@@ -138,13 +136,6 @@ add_custom_command(
     DEPENDS ${DOOM1WAD} $<TARGET_FILE:file-to-c>
 )
 
-add_executable(doomgeneric-linuxvt
-    src/doomgeneric_linuxvt.c
-    src/mus2mid.c
-)
-target_compile_definitions(doomgeneric-linuxvt PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE)
-target_link_libraries(doomgeneric-linuxvt PRIVATE doom-base)
-
 if(X11_FOUND)
     add_executable(doomgeneric-xlib
         src/doomgeneric_xlib.c
@@ -156,27 +147,6 @@ if(X11_FOUND)
         target_link_libraries(doomgeneric-xlib PRIVATE asan)
     endif()
     target_link_libraries(doomgeneric-xlib PRIVATE doom-base X11::X11)
-endif()
-
-if(SDL2_FOUND AND SDL2_mixer_FOUND)
-    add_executable(doomgeneric-sdl
-        src/doomgeneric_sdl.c
-        src/mus2mid.c
-        src/i_sdlmusic.c
-        src/i_sdlsound.c
-        src/i_input.c
-    )
-    target_compile_definitions(doomgeneric-sdl PRIVATE FEATURE_SOUND)
-    target_link_libraries(doomgeneric-sdl PRIVATE doom-base SDL2::SDL2 SDL2_mixer::SDL2_mixer)
-endif()
-
-if(WIN32)
-    add_executable(doomgeneric-win
-        src/doomgeneric_win.c
-        src/i_input.c
-    )
-    target_compile_definitions(doomgeneric-win PRIVATE _DEFAULT_SOURCE)
-    target_link_libraries(doomgeneric-win PRIVATE gdi32)
 endif()
 
 if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
