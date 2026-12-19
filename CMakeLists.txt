@@ -151,15 +151,15 @@ endif()
 
 if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
     set(DOOM_SOURCES_IMP ${DOOM_SOURCES}
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/init_imp.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_mulsi3.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_fixedmul.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp_debug.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impinput.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impsound.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_imptimer.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/i_impvideo.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/doomgeneric_imp.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/init_imp.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/imp_mulsi3.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/imp_fixedmul.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/imp_debug.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_impinput.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_impsound.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_imptimer.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_impvideo.c
         ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c
     )
