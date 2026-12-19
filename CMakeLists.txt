@@ -100,10 +100,6 @@ set(DOOM_SOURCES
 add_library(doom-base INTERFACE)
 target_sources(doom-base INTERFACE
     ${DOOM_SOURCES}
-    src/i_sound.c
-    src/i_input.c
-    src/i_timer.c
-    src/i_video.c
 )
 target_include_directories(doom-base INTERFACE ${CMAKE_CURRENT_BINARY_DIR})
 
@@ -138,10 +134,14 @@ add_custom_command(
 
 if(X11_FOUND)
     add_executable(doomgeneric-xlib
-        src/doomgeneric_xlib.c
-        src/i_input.c
+        src/x11/doomgeneric_xlib.c
+    	src/x11/i_sound.c
+        src/x11/i_input.c
+        src/x11/i_timer.c
+        src/x11/i_video.c
     )
     target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
+    target_include_directories(doomgeneric-xlib PRIVATE src)
     if(TT_ENABLE_ASAN)
         target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
         target_link_libraries(doomgeneric-xlib PRIVATE asan)
