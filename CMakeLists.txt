@@ -141,7 +141,7 @@ if(X11_FOUND)
         src/x11/i_video.c
     )
     target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
-    target_include_directories(doomgeneric-xlib PRIVATE src)
+    target_include_directories(doomgeneric-xlib PRIVATE src/x11 src)
     if(TT_ENABLE_ASAN)
         target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
         target_link_libraries(doomgeneric-xlib PRIVATE asan)
@@ -218,7 +218,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -Wno-dangling-pointer
             -o ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.elf
             --specs=${RISCV_PICOLIBC}
-            -T${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.ld
+            -T${CMAKE_CURRENT_SOURCE_DIR}/src/imp/doomgeneric_imp.ld
             -DNDEBUG
             -D_DEFAULT_SOURCE
             -DSCREENWIDTH=128
@@ -227,10 +227,11 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -DTT_HEIGHT=96
             ${TT_EXTRA_ARGS}
             -DTT_IMP
+            -I ${CMAKE_CURRENT_SOURCE_DIR}/src/imp
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
             ${DOOM_SOURCES_IMP}
-        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric_imp.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
+        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/doomgeneric_imp.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
     )
 
     add_custom_command(
