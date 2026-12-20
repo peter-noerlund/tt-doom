@@ -1,8 +1,8 @@
 #include "i_video.h"
 
-#include "doomgeneric_imp.h"
 #include "imp_tables.h"
 #include "i_input.h"
+#include "tt_doom_imp.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,7 +26,7 @@ void I_InitGraphics()
 {
     I_VideoBuffer = (byte*)malloc(SCREENWIDTH * SCREENHEIGHT); // For DOOM to draw on
 
-    s_doom_screen_buffer = allocate_screen_buffer();
+    s_doom_screen_buffer = imp_allocate_screen_buffer();
     screenvisible = true;
 
     I_InitInput();
@@ -38,7 +38,7 @@ void I_GraphicsCheckCommandLine()
 
 void I_ShutdownGraphics()
 {
-    set_active_screen_buffer(NULL);
+    imp_set_active_screen_buffer(NULL);
 
     // TODO - Free screen buffer
 
@@ -242,7 +242,7 @@ void I_FinishUpdate()
 	*dst++ = chunk;
     }
     
-    set_active_screen_buffer(s_doom_screen_buffer);
+    imp_set_active_screen_buffer(s_doom_screen_buffer);
 }
 
 int I_GetPaletteIndex(int r, int g, int b)

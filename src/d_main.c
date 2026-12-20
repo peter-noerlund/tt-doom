@@ -395,7 +395,7 @@ boolean D_GrabMouseCallback(void)
     return (gamestate == GS_LEVEL) && !demoplayback && !advancedemo;
 }
 
-void doomgeneric_Tick()
+void D_RunFrame()
 {
     // frame syncronous IO operations
     I_StartFrame ();
@@ -449,7 +449,10 @@ void D_DoomLoop (void)
         wipegamestate = gamestate;
     }
 
-    doomgeneric_Tick();
+    while (1)
+    {
+        D_RunFrame();
+    }
 }
 
 

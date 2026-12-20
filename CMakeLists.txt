@@ -93,7 +93,6 @@ set(DOOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/w_wad.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/z_zone.c
     ${CMAKE_CURRENT_SOURCE_DIR}/src/w_file_stdc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/doomgeneric.c
     ${CMAKE_CURRENT_BINARY_DIR}/doom1_wad.c
 )
 
@@ -133,33 +132,32 @@ add_custom_command(
 )
 
 if(X11_FOUND)
-    add_executable(doomgeneric-xlib
-        src/x11/doomgeneric_xlib.c
+    add_executable(tt-doom-xlib
+        src/x11/tt_doom_xlib.c
     	src/x11/i_sound.c
-        src/x11/i_input.c
         src/x11/i_timer.c
         src/x11/i_video.c
     )
-    target_compile_definitions(doomgeneric-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96 DOOMGENERIC_RESX=1024 DOOMGENERIC_RESY=768)
-    target_include_directories(doomgeneric-xlib PRIVATE src/x11 src)
+    target_compile_definitions(tt-doom-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96)
+    target_include_directories(tt-doom-xlib PRIVATE src/x11 src)
     if(TT_ENABLE_ASAN)
-        target_compile_options(doomgeneric-xlib PRIVATE -fsanitize=address)
-        target_link_libraries(doomgeneric-xlib PRIVATE asan)
+        target_compile_options(tt-doom-xlib PRIVATE -fsanitize=address)
+        target_link_libraries(tt-doom-xlib PRIVATE asan)
     endif()
-    target_link_libraries(doomgeneric-xlib PRIVATE doom-base X11::X11)
+    target_link_libraries(tt-doom-xlib PRIVATE doom-base X11::X11)
 endif()
 
 if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
     set(DOOM_SOURCES_IMP ${DOOM_SOURCES}
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/doomgeneric_imp.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/init_imp.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/imp_mulsi3.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/imp_fixedmul.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/imp_debug.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_impinput.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_impsound.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_imptimer.S
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_impvideo.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/tt_doom_imp.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/init.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/mulsi3.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/fixedmul.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/debug.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_input.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_sound.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_timer.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_video.c
         ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c
     )
@@ -197,7 +195,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
     endif()
 
     add_custom_command(
-        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.elf
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.elf
         COMMAND
             ${RISCV_GCC}
             -march=rv32ezicsr
@@ -216,9 +214,9 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -Wno-unused-const-variable
             -Wno-unused-variable
             -Wno-dangling-pointer
-            -o ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.elf
+            -o ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.elf
             --specs=${RISCV_PICOLIBC}
-            -T${CMAKE_CURRENT_SOURCE_DIR}/src/imp/doomgeneric_imp.ld
+            -T${CMAKE_CURRENT_SOURCE_DIR}/src/imp/tt_doom.ld
             -DNDEBUG
             -D_DEFAULT_SOURCE
             -DSCREENWIDTH=128
@@ -231,16 +229,16 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
             ${DOOM_SOURCES_IMP}
-        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/doomgeneric_imp.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
+        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/tt_doom.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
     )
 
     add_custom_command(
-        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.bin
-        COMMAND ${RISCV_OBJCOPY} -O binary ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.elf ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.bin
-        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.elf
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.bin
+        COMMAND ${RISCV_OBJCOPY} -O binary ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.elf ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.bin
+        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.elf
     )
 
-    add_custom_target(doomgeneric-imp ALL
-        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/doomgeneric-imp.bin
+    add_custom_target(tt-doom-imp ALL
+        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.bin
     )
 endif()

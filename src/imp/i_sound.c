@@ -2,7 +2,7 @@
 
 #include "w_wad.h"
 #include "imp_tables.h"
-#include "i_impsound.h"
+#include "tt_doom_imp.h"
 #include "z_zone.h"
 
 #include <stddef.h>

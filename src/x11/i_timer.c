@@ -19,73 +19,42 @@
 #include "i_timer.h"
 #include "doomtype.h"
 
-#include "doomgeneric.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <sys/time.h>
+#include <unistd.h>
 
-#include <stdarg.h>
+static uint64_t basetime = 0;
 
-//#include <sys/time.h>
-//#include <unistd.h>
-
-
-//
-// I_GetTime
-// returns time in 1/35th second tics
-//
-
-static uint32_t basetime = 0;
-
-
-int  I_GetTime (void)
+static uint64_t get_time_ms(void)
 {
-    uint32_t ticks;
+    struct timeval t;
+    gettimeofday(&t, NULL);
 
-    ticks = DG_GetTicksMs();
+    return (uint64_t)t.tv_sec * 1000 + t.tv_usec / 1000;
+}
 
-    if (basetime == 0)
-        basetime = ticks;
-
-    ticks -= basetime;
-
-    return (ticks * TICRATE) / 1000;
+int I_GetTime (void)
+{
+    uint64_t t = get_time_ms() - basetime;
+    return (t * TICRATE) / 1000;
 }
 
 
-//
-// Same as I_GetTime, but returns time in milliseconds
-//
-
-int I_GetTimeMS(void)
+void I_Sleep(int count)
 {
-    uint32_t ticks;
-
-    ticks = DG_GetTicksMs();
-
-    if (basetime == 0)
-        basetime = ticks;
-
-    return ticks - basetime;
-}
-
-// Sleep for a specified number of ms
-
-void I_Sleep(int ms)
-{
-    //SDL_Delay(ms);
-    //usleep (ms * 1000);
-
-	DG_SleepMs(ms);
+    useconds_t usec = (useconds_t)count * 1000000 / TICRATE;
+    usleep(usec);
 }
 
 void I_WaitVBL(int count)
 {
-    //I_Sleep((count * 1000) / 70);
+    (void)count;
 }
 
 
 void I_InitTimer(void)
 {
-    // initialize timer
-
-    //SDL_Init(SDL_INIT_TIMER);
+    basetime = get_time_ms();
 }
 

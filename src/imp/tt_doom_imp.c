@@ -1,11 +1,13 @@
+#include "d_main.h"
+#include "font_imp.h"
+#include "m_argv.h"
+#include "tt_doom_imp.h"
+
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
-
-#include "doomgeneric.h"
-#include "font_imp.h"
-#include "i_impsound.h"
+#include <stdlib.h>
 
 #define DEVICE_TIMER    0
 #define DEVICE_INPUT    1
@@ -25,7 +27,7 @@ static uint32_t* s_active_screen_buffer = NULL;
 static int s_console_line = 0;
 static int s_console_column = 0;
 
-uint32_t* allocate_screen_buffer(void)
+uint32_t* imp_allocate_screen_buffer(void)
 {
     // Allocate screen buffer
     uint32_t* unaligned_buffer = (uint32_t*)malloc(64 * 128 * 2);
@@ -38,7 +40,7 @@ uint32_t* allocate_screen_buffer(void)
     return (uint32_t*)ptr;
 }
 
-void set_active_screen_buffer(uint32_t* screen_buffer)
+void imp_set_active_screen_buffer(uint32_t* screen_buffer)
 {
     if (s_active_screen_buffer == screen_buffer)
     {
@@ -85,7 +87,7 @@ static int console_putc(char c, FILE* file)
 {
     (void)file;
 
-    set_active_screen_buffer(s_console_screen_buffer);
+    imp_set_active_screen_buffer(s_console_screen_buffer);
 
     if ((c & 0x80) != 0)
     {
@@ -128,7 +130,7 @@ static int console_putc(char c, FILE* file)
 
 static void console_init(void)
 {
-    s_console_screen_buffer = allocate_screen_buffer();
+    s_console_screen_buffer = imp_allocate_screen_buffer();
 
     uint32_t* ptr = s_console_screen_buffer;
     for (int y = 0; y != 96; ++y)
@@ -216,41 +218,6 @@ int close(int fd)
 
 // DOOM stuff
 
-void DG_Init()
-{
-    // TODO - Get rid of it
-}
-
-void DG_DrawFrame()
-{
-    // TODO - Get rid of it
-}
-
-void DG_SleepMs(uint32_t ms)
-{
-    // TODO - Get rid of it
-}
-
-uint32_t DG_GetTicksMs()
-{
-    // TODO - Get rid of it
-    return (uint32_t)s_tick_count;
-}
-
-int DG_GetKey(int* pressed, unsigned char* doomKey)
-{
-    // TODO - Get rid of it
-    (void)pressed;
-    (void)doomKey;
-    // TODO
-    return 0;
-}
-
-void DG_SetWindowTitle(const char* title)
-{
-    (void)title;
-}
-
 void* memcpy(void* dst, const void* src, size_t n)
 {
     uint8_t* dst8 = (uint8_t*)dst;
@@ -323,18 +290,14 @@ int main()
 
 #if defined(TT_BENCHMARK)
     char* argv[4] = {"doomgeneric-imp", "-timedemo", TT_BENCHMARK_DEMO, NULL};
-    int argc = 4;
+    myargc = 3;
+    myargv = argv;
 #else // TT_TIMEDEMO1 || TT_TIMEDEMO2 || TT_TIMEDEMO3
-    char** argv = NULL;
-    int argc = 0;
+    myargc = 0;
+    myargv = NULL;
 #endif // TT_TIMEDEMO1 || TT_TIMEDEMO2 || TT_TIMEDEMO3
 
-    doomgeneric_Create(argc, argv);
-
-    while (1)
-    {
-        doomgeneric_Tick();
-    }
+    D_DoomMain();
 
     return 0;
 }
