@@ -251,6 +251,10 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/init.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/interrupt_handler.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/libc.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/memcpy.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/memset.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/mulsi3.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/muldi3.S
     )
 
     add_custom_command(

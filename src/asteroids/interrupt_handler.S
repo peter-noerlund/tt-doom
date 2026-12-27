@@ -1,5 +1,7 @@
     .section .text
 
+#include "macros.S"
+
 #define VIDEO_PTR       -1024
 #define CUR_VIDEO_PTR   -1020
 #define X1_BACKUP       -1016
@@ -7,14 +9,6 @@
 #define X6_BACKUP       -1008
 #define X7_BACKUP       -1004
 #define X8_BACKUP       -1000
-
-.macro lw4 dst, src
-    .insn i 0x3, 0x7, \dst, \src
-.endm
-
-.macro sw4 src dst
-    .insn s 0x23, 0x7, \src, \dst
-.endm
 
     .globl interrupt_handler
     .type interrupt_handler, @function
