@@ -56,7 +56,7 @@ void M_MakeDirectory(char *path)
 {
 #ifdef _WIN32
     mkdir(path);
-#elif !defined(TT_IMP)
+#elif !defined(TT_IMP) && !defined(TT_ASTEROIDS)
     mkdir(path, 0755);
 #endif
 }

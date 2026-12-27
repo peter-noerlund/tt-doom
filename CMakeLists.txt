@@ -11,7 +11,8 @@ option(TT_ENABLE_SOUND "Enable sound" ON)
 option(TT_ENABLE_DEBUG "Enable debug" OFF)
 
 set(TT_BENCHMARK_DEMO "demo1" CACHE STRING "Benchmark demo")
-set(TT_FREQUENCY 65 CACHE STRING "CPU frequency in MHz")
+set(TT_IMP_FREQUENCY 65 CACHE STRING "Imp SoC CPU frequency in MHz")
+set(TT_ASTEROIDS_FREQUENCY 64 CACHE STRING "Asteroids SoC CPU frequency in MHz")
 
 find_package(doom1wad CONFIG REQUIRED)
 find_package(riscv-compiler CONFIG)
@@ -148,6 +149,20 @@ if(X11_FOUND)
 endif()
 
 if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
+    set(TT_EXTRA_ARGS "")
+    if (TT_BENCHMARK)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_BENCHMARK "-DTT_BENCHMARK_DEMO=\\\"${TT_BENCHMARK_DEMO}\\\"")
+    endif()
+    if (TT_EBREAK_QUIT)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_EBREAK_QUIT)
+    endif()
+    if(TT_ENABLE_SOUND)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_SOUND)
+    endif()
+    if(TT_ENABLE_DEBUG)
+        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_DEBUG)
+    endif()
+
     set(DOOM_SOURCES_IMP ${DOOM_SOURCES}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/tt_doom_imp.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/init.S
@@ -180,20 +195,6 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         DEPENDS $<TARGET_FILE:create-fixedmul-table>
     )
 
-    set(TT_EXTRA_ARGS "-DTT_FREQUENCY=${TT_FREQUENCY}")
-    if (TT_BENCHMARK)
-        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_BENCHMARK "-DTT_BENCHMARK_DEMO=\\\"${TT_BENCHMARK_DEMO}\\\"")
-    endif()
-    if (TT_EBREAK_QUIT)
-        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_EBREAK_QUIT)
-    endif()
-    if(TT_ENABLE_SOUND)
-        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_SOUND)
-    endif()
-    if(TT_ENABLE_DEBUG)
-        set(TT_EXTRA_ARGS ${TT_EXTRA_ARGS} -DTT_ENABLE_DEBUG)
-    endif()
-
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.elf
         COMMAND
@@ -221,10 +222,9 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -D_DEFAULT_SOURCE
             -DSCREENWIDTH=128
             -DSCREENHEIGHT=96
-            -DTT_WIDTH=128
-            -DTT_HEIGHT=96
             ${TT_EXTRA_ARGS}
             -DTT_IMP
+            -DTT_FREQUENCY=${TT_IMP_FREQUENCY}
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src/imp
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
@@ -240,5 +240,63 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
 
     add_custom_target(tt-doom-imp ALL
         DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-imp.bin
+    )
+
+    set(DOOM_SOURCES_ASTEROIDS ${DOOM_SOURCES}
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom_asteroids.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_input.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_sound.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_timer.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_video.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/init.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/interrupt_handler.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/libc.c
+    )
+
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.elf
+        COMMAND
+            ${RISCV_GCC}
+            -march=rv32eczicsr_zicond_zcb
+            -mabi=ilp32e
+            -mno-strict-align
+            -mcmodel=medlow
+            -mtune=size
+            -mno-relax
+            -mno-save-restore
+            -Wl,--no-relax
+            -fno-builtin
+            -O3
+            -Wall
+            -Wno-format
+            -Wno-unused-but-set-variable
+            -Wno-unused-const-variable
+            -Wno-unused-variable
+            -Wno-dangling-pointer
+            -o ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.elf
+            --specs=${RISCV_PICOLIBC}
+            -T${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom.ld
+            -DNDEBUG
+            -D_DEFAULT_SOURCE
+            -DSCREENWIDTH=256
+            -DSCREENHEIGHT=192
+            ${TT_EXTRA_ARGS}
+            -DTT_ASTEROIDS
+            -DTT_FREQUENCY=${TT_ASTEROIDS_FREQUENCY}
+            -I ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids
+            -I ${CMAKE_CURRENT_SOURCE_DIR}/src
+            -I ${CMAKE_CURRENT_BINARY_DIR}
+            ${DOOM_SOURCES_ASTEROIDS}
+        DEPENDS ${DOOM_SOURECS_ASTEROIDS} ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom.ld
+    )
+
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.bin
+        COMMAND ${RISCV_OBJCOPY} -O binary ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.elf ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.bin
+        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.elf
+    )
+
+    add_custom_target(tt-doom-asteroids ALL
+        DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/tt-doom-asteroids.bin
     )
 endif()

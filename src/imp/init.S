@@ -1,8 +1,7 @@
     .section .vectors, "ax", @progbits
     .globl _init
     .type _init, @function
-    .align 2
-
+    .org 0
 _init:
     j _start
 

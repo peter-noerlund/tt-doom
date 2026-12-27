@@ -288,14 +288,14 @@ int main()
 {
     console_init();
 
-#if defined(TT_BENCHMARK)
-    char* argv[4] = {"doomgeneric-imp", "-timedemo", TT_BENCHMARK_DEMO, NULL};
+#ifdef TT_BENCHMARK
+    char* argv[4] = {"tt-doom-imp", "-timedemo", TT_BENCHMARK_DEMO, NULL};
     myargc = 3;
     myargv = argv;
-#else // TT_TIMEDEMO1 || TT_TIMEDEMO2 || TT_TIMEDEMO3
+#else // TT_BENCHMARK
     myargc = 0;
     myargv = NULL;
-#endif // TT_TIMEDEMO1 || TT_TIMEDEMO2 || TT_TIMEDEMO3
+#endif // TT_BENCHMARK
 
     D_DoomMain();
 
