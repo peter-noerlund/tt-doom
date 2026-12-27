@@ -13,31 +13,32 @@ memset:
     // a1 = value
     // a2 = remaining bytes
 
+    andi a1, a1, 0xFF
     slli t1, a1, 8
     or a1, a1, t1
-    slli a1, a1, 16
+    slli t1, a1, 16
     or a1, a1, t1
 
     li t1, 16
-    bltu a2, t1, .Lloop_16_done
+    bltu a2, t1, .Lloop_4_init
 
 .Lloop_16:
     sw4n a1, 0(t0)
     add t0, t0, t1
     sub a2, a2, t1
-    bgeu a2, t1, .Loop_16
+    bgeu a2, t1, .Lloop_16
 
-.Lloop_16_done:
+.Lloop_4_init:
     li t1, 4
-    bltu a2, t1, .Lloop_4_done
+    bltu a2, t1, .Lloop_1_init
 
 .Lloop_4:
     sw a1, 0(t0)
     add t0, t0, t1
     sub a2, a2, t1
-    bgeu a2, t1, .Loop_4
+    bgeu a2, t1, .Lloop_4
 
-.Lloop_4_done:
+.Lloop_1_init:
     beqz a2, .Ldone
 
 .Lloop_1:
