@@ -291,7 +291,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
             ${DOOM_SOURCES_ASTEROIDS}
-        DEPENDS ${DOOM_SOURECS_ASTEROIDS} ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom.ld
+        DEPENDS ${DOOM_SOURCES_ASTEROIDS} ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom.ld
     )
 
     add_custom_command(
