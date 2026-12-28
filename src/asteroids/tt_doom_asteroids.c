@@ -4,11 +4,8 @@
 
 #include "asteroids.h"
 
-#include "i_video.h"
-
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 static void uart_init(void)
 {

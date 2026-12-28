@@ -244,6 +244,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
 
     set(DOOM_SOURCES_ASTEROIDS ${DOOM_SOURCES}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom_asteroids.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/fixedmul.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_input.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_sound.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_timer.S

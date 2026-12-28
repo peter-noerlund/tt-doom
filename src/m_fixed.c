@@ -25,7 +25,7 @@
 
 #include "m_fixed.h"
 
-#ifndef TT_IMP
+#if !defined(TT_IMP) && !defined(TT_ASTEROIDS)
 
 fixed_t FixedMul(fixed_t a, fixed_t b)
 {
