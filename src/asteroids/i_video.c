@@ -4,7 +4,6 @@
 #include "i_input.h"
 
 #include <stddef.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -19,15 +18,15 @@ int mouse_threshold = 10;
 boolean screenvisible = true;
 boolean screensaver_mode = false;
 
-static uint32_t* s_screen_buffer = NULL;
-static uint8_t s_colors[256];
+uint32_t* g_screen_buffer = NULL;
+uint8_t g_colors[256];
 
 void I_InitGraphics()
 {
     I_VideoBuffer = (byte*)malloc(SCREENWIDTH * SCREENHEIGHT);
-    s_screen_buffer = (uint32_t*)malloc(SCREENWIDTH * SCREENHEIGHT / 4);
+    g_screen_buffer = (uint32_t*)malloc(SCREENWIDTH * SCREENHEIGHT / 4);
     
-    asteroids_init_video(s_screen_buffer);
+    asteroids_init_video(g_screen_buffer);
 
     I_InitInput();
 }
@@ -41,12 +40,12 @@ void I_ShutdownGraphics()
     asteroids_deinit_video();
 
     free(I_VideoBuffer);
-    free(s_screen_buffer);
+    free(g_screen_buffer);
 }
 
 void I_SetPalette(uint8_t* palette)
 {
-    uint8_t* colors = s_colors;
+    uint8_t* colors = g_colors;
 
     for (int i = 0; i != 256; ++i)
     {
@@ -62,31 +61,6 @@ void I_SetPalette(uint8_t* palette)
 
 	colors[i] = c;
     }
-}
-
-void I_FinishUpdate()
-{
-    const byte* src = I_VideoBuffer;
-    const uint8_t* colors = s_colors;
-    uint32_t* dst = s_screen_buffer;
-    for (int y = 0; y != SCREENHEIGHT; ++y)
-    {
-	for (int x = 0; x < SCREENWIDTH; x += 16)
-	{
-	    uint32_t val = 0;
-
-	    #pragma GCC unroll 16
-	    for (int dx = 0; dx != 16; ++dx)
-	    {
-		val |= (uint32_t)colors[src[dx]] << (dx * 2);
-	    }
-
-	    *dst++ = val;
-	    src += 16;
-	}
-    }
-
-    puts("I_FinishUpdate()");
 }
 
 int I_GetPaletteIndex(int r, int g, int b)
