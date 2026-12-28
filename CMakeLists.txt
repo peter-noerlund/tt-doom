@@ -135,11 +135,11 @@ add_custom_command(
 if(X11_FOUND)
     add_executable(tt-doom-xlib
         src/x11/tt_doom_xlib.c
-    	src/x11/i_sound.c
+        src/x11/i_sound.c
         src/x11/i_timer.c
         src/x11/i_video.c
     )
-    target_compile_definitions(tt-doom-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=128 SCREENHEIGHT=96)
+    target_compile_definitions(tt-doom-xlib PRIVATE NORMALUNIX LINUX _DEFAULT_SOURCE SCREENWIDTH=256 SCREENHEIGHT=192)
     target_include_directories(tt-doom-xlib PRIVATE src/x11 src)
     if(TT_ENABLE_ASAN)
         target_compile_options(tt-doom-xlib PRIVATE -fsanitize=address)
@@ -246,7 +246,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom_asteroids.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_input.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_sound.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_timer.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_timer.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_video.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/init.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/interrupt_handler.S
@@ -255,6 +255,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/memset.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/mulsi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/muldi3.S
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/video_interrupt_handler.S
     )
 
     add_custom_command(

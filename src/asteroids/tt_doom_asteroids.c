@@ -2,18 +2,18 @@
 #include "font_imp.h"
 #include "m_argv.h"
 
+#include "asteroids.h"
+
+#include "i_video.h"
+
 #include <stdint.h>
 #include <stdio.h>
-
-static void set_output_function(int pin, int function)
-{
-    *(volatile uint32_t*)(0x8000060 + 4 * pin) = function;
-}
+#include <stdlib.h>
 
 static void uart_init(void)
 {
-    set_output_function(5, 2);
-    set_output_function(1, 1);
+    asteroids_set_output_function(5, 2);
+    asteroids_set_output_function(1, 1);
 }
 
 static int uart_putc(char c, FILE* file)
