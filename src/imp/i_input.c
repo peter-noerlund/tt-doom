@@ -21,8 +21,6 @@ typedef enum snes_button_e
     SNES_R	    = 0x800
 } snes_button_t;
 
-#define NEXT_WEAPON 0x100
-
 struct snes_mapping_s
 {
     snes_button_t snes_button;
