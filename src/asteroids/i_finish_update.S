@@ -1,6 +1,7 @@
     .section .text
 
 #include "macros.S"
+#include "scratch.S"
 
 .macro encode_pixel reg, pixel_no
 
@@ -111,5 +112,10 @@ I_FinishUpdate:
 
     lw2 s0, 0(sp)
     addi sp, sp, 8
+
+    lla a0, g_screen_buffer
+    lw a0, 0(a0)
+    sw a0, VIDEO_PTR(gp)
+
     ret
 

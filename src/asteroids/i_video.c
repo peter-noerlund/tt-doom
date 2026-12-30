@@ -26,8 +26,6 @@ void I_InitGraphics()
     I_VideoBuffer = (byte*)malloc(SCREENWIDTH * SCREENHEIGHT);
     g_screen_buffer = (uint32_t*)malloc(SCREENWIDTH * SCREENHEIGHT / 4);
     
-    asteroids_init_video(g_screen_buffer);
-
     I_InitInput();
 }
 
@@ -109,7 +107,6 @@ void I_InitWindowIcon()
 
 void I_StartFrame()
 {
-    puts("I_StartFrame()");
 }
 
 void I_StartTic()

@@ -44,8 +44,8 @@ video_interrupt_handler:
     .globl asteroids_init_video
     .type asteroids_init_video, @function
 asteroids_init_video:
-    sw a0, VIDEO_PTR(gp)
-    sw a0, CUR_VIDEO_PTR(gp)
+    sw zero, VIDEO_PTR(gp)
+    sw zero, CUR_VIDEO_PTR(gp)
 
     // Set up palette
     li t0, 0x15
@@ -82,4 +82,10 @@ asteroids_deinit_video:
 
     ret
 
+
+    .globl asteroids_set_video_buffer
+    .type asteroids_set_video_buffer, @function
+asteroids_set_video_buffer:
+    sw a0, VIDEO_PTR(gp)
+    ret
 

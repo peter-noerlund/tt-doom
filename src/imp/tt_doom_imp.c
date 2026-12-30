@@ -1,5 +1,5 @@
 #include "d_main.h"
-#include "font_imp.h"
+#include "imp_font.h"
 #include "m_argv.h"
 #include "tt_doom_imp.h"
 
@@ -118,7 +118,7 @@ static int console_putc(char c, FILE* file)
     }
 
     volatile uint8_t* console = (volatile uint8_t*)s_console_screen_buffer;
-    const uint8_t* glyph = font_imp[(unsigned char)c & 0x7F];
+    const uint8_t* glyph = g_imp_font[(unsigned char)c & 0x7F];
     for (int row = 0; row != 6; ++row)
     {
         console[(s_console_line * 6 + row) * 64 + (s_console_column / 2) * 4 + (s_console_column % 2)] = glyph[row];

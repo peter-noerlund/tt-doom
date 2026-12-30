@@ -7,15 +7,30 @@
 
 int main(int argc, char** argv)
 {
-	if (argc < 4)
-	{
-		fputs("Usage: encode-font C-FILE H-FILE NAME\n", stderr);
+    if (argc < 5)
+    {
+        fputs("Usage: encode-imp-font <imp|asteroids> C-FILE H-FILE NAME\n", stderr);
         return EXIT_FAILURE;
-	}
+    }
 
-    const char* c_filename = argv[1];
-    const char* h_filename = argv[2];
-    const char* name = argv[3];
+    const char* soc = argv[1];
+    const char* c_filename = argv[2];
+    const char* h_filename = argv[3];
+    const char* name = argv[4];
+
+    uint8_t color = 0;
+    if (strcmp(soc, "imp") == 0)
+    {
+	color = 1;
+    }
+    else if (strcmp(soc, "asteroids") == 0)
+    {
+	color = 3;
+    }
+    else
+    {
+	fprintf(stderr, "Unsupported SoC: %s\n", soc);
+    }
 
     FILE* file = fopen(h_filename, "w+");
     if (file == NULL)
@@ -51,7 +66,10 @@ int main(int argc, char** argv)
             uint8_t value = 0;
             for (int x = 0; x != 4; ++x)
             {
-                value |= ((pixels >> x) & 0x1) << (x * 2);
+		if ((pixels >> x) & 0x01)
+		{
+		    value |= color << (x * 2);
+		}
             }
 
             if (y != 0)
@@ -65,5 +83,5 @@ int main(int argc, char** argv)
     fputs("};\n", file);
     fclose(file);
 
-	return EXIT_SUCCESS;
+    return EXIT_SUCCESS;
 }

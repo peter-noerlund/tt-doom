@@ -173,13 +173,19 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_sound.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_timer.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/i_video.c
-        ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
+        ${CMAKE_CURRENT_BINARY_DIR}/imp_font.c
         ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c
     )
 
     add_custom_command(
-        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c
-        COMMAND $<TARGET_FILE:encode-font> ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/font_imp.h font_imp
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/imp_font.c
+        COMMAND $<TARGET_FILE:encode-font> imp ${CMAKE_CURRENT_BINARY_DIR}/imp_font.c ${CMAKE_CURRENT_BINARY_DIR}/imp_font.h g_imp_font
+        DEPENDS $<TARGET_FILE:encode-font>
+    )
+
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/asteroids_font.c
+        COMMAND $<TARGET_FILE:encode-font> asteroids ${CMAKE_CURRENT_BINARY_DIR}/asteroids_font.c ${CMAKE_CURRENT_BINARY_DIR}/asteroids_font.h g_asteroids_font
         DEPENDS $<TARGET_FILE:encode-font>
     )
 
@@ -229,7 +235,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
             ${DOOM_SOURCES_IMP}
-        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/tt_doom.ld ${CMAKE_CURRENT_BINARY_DIR}/font_imp.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
+        DEPENDS ${DOOM_SOURCES_IMP} ${CMAKE_CURRENT_SOURCE_DIR}/src/imp/tt_doom.ld ${CMAKE_CURRENT_BINARY_DIR}/imp_font.c ${CMAKE_CURRENT_BINARY_DIR}/imp_fixedmul_table.S
     )
 
     add_custom_command(
@@ -244,6 +250,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
 
     set(DOOM_SOURCES_ASTEROIDS ${DOOM_SOURCES}
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom_asteroids.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/console.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/fixedmul.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_input.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_finish_update.S
@@ -258,6 +265,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/mulsi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/muldi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/video_interrupt_handler.S
+	${CMAKE_CURRENT_BINARY_DIR}/asteroids_font.c
     )
 
     add_custom_command(
@@ -294,7 +302,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
             -I ${CMAKE_CURRENT_SOURCE_DIR}/src
             -I ${CMAKE_CURRENT_BINARY_DIR}
             ${DOOM_SOURCES_ASTEROIDS}
-        DEPENDS ${DOOM_SOURCES_ASTEROIDS} ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom.ld
+        DEPENDS ${DOOM_SOURCES_ASTEROIDS} ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/tt_doom.ld ${CMAKE_CURRENT_BINARY_DIR}/asteroids_font.c
     )
 
     add_custom_command(
