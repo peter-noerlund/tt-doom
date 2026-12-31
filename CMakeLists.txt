@@ -114,11 +114,11 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
 endif()
 target_include_directories(encode-font PRIVATE tools)
 
-add_executable(create-tables tools/create_tables.c)
-target_compile_definitions(create-tables PRIVATE TT_FREQUENCY=${TT_FREQUENCY})
+add_executable(create-imp-tables tools/create_imp_tables.c)
+target_compile_definitions(create-imp-tables PRIVATE TT_FREQUENCY=${TT_FREQUENCY})
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
-    target_compile_options(create-tables PRIVATE -Wall -W -Wextra -Wpedantic)
-    target_link_libraries(create-tables PRIVATE m)
+    target_compile_options(create-imp-tables PRIVATE -Wall -W -Wextra -Wpedantic)
+    target_link_libraries(create-imp-tables PRIVATE m)
 endif()
 
 add_executable(create-fixedmul-table tools/create_fixedmul_table.c)
@@ -191,8 +191,8 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
 
     add_custom_command(
         OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c
-        COMMAND $<TARGET_FILE:create-tables> ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.h
-        DEPENDS $<TARGET_FILE:create-tables>
+        COMMAND $<TARGET_FILE:create-imp-tables> ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.c ${CMAKE_CURRENT_BINARY_DIR}/imp_tables.h
+        DEPENDS $<TARGET_FILE:create-imp-tables>
     )
 
     add_custom_command(

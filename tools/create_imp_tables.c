@@ -205,7 +205,7 @@ int main(int argc, char** argv)
 {
     if (argc < 3)
     {
-        fputs("Usage: create-tables C-FILE H-FILE\n", stderr);
+        fputs("Usage: create-imp-tables C-FILE H-FILE\n", stderr);
         return EXIT_FAILURE;
     }
 
