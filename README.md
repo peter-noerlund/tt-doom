@@ -18,9 +18,9 @@ Audio is PC speaker.
 
 Input unfortunately does not work.
 
-![TT-Doom for Imp SoC](docs/tt-doom-imp2.png)
+![TT-Doom for Imp SoC](docs/imp1.png)
 
-![TT-Doom for Imp SoC](docs/tt-doom-imp2.png)
+![TT-Doom for Imp SoC](docs/imp2.png)
 
 ### Optimization history
 
@@ -55,8 +55,8 @@ Inputs is using the Gamepad Pmod peripheral by Mike Bell.
 
 Current frame rate is approximately 1.25 fps in "high" resolution mode.
 
-![TT-Doom for Asteroids SoC](docs/tt-doom-asteroids1.png)
+![TT-Doom for Asteroids SoC](docs/asteroids1.png)
 
-![TT-Doom for Asteroids SoC](docs/tt-doom-asteroids2.png)
+![TT-Doom for Asteroids SoC](docs/asteroids2.png)
 
 
