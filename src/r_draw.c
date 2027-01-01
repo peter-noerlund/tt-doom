@@ -174,13 +174,15 @@ void R_DrawColumnLow (void)
     dest = ylookup[dc_yl] + columnofs[x];
     dest2 = ylookup[dc_yl] + columnofs[x+1];
     
-    fracstep = dc_iscale; 
+    fracstep = dc_iscale;
     frac = dc_texturemid + (dc_yl-centery)*fracstep;
-    
+
+    const byte* source = dc_source;
+    const lighttable_t* colormap = dc_colormap;
     do 
     {
 	// Hack. Does not work corretly.
-	*dest2 = *dest = dc_colormap[dc_source[(frac>>FRACBITS)&127]];
+	*dest2 = *dest = colormap[source[(frac>>FRACBITS)&127]];
 	dest += SCREENWIDTH;
 	dest2 += SCREENWIDTH;
 	frac += fracstep; 
@@ -549,6 +551,8 @@ void R_DrawSpanLow (void)
 
     dest = ylookup[ds_y] + columnofs[ds_x1];
 
+    const lighttable_t* colormap = ds_colormap;
+    const byte* source = ds_source;
     do
     {
 	// Calculate current texture index in u,v.
@@ -558,8 +562,9 @@ void R_DrawSpanLow (void)
 
 	// Lowres/blocky mode does it twice,
 	//  while scale is adjusted appropriately.
-	*dest++ = ds_colormap[ds_source[spot]];
-	*dest++ = ds_colormap[ds_source[spot]];
+	byte val = colormap[source[spot]];
+	*dest++ = val;
+	*dest++ = val;
 
 	position += step;
 
