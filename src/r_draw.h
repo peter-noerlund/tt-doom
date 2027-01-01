@@ -38,6 +38,7 @@ extern byte*		dc_source;
 // Hook in assembler or system specific BLT
 //  here.
 void 	R_DrawColumn (void);
+void 	R_DrawColumnLow (void);
 
 // The Spectre/Invisibility effect.
 void 	R_DrawFuzzColumn (void);
@@ -73,6 +74,7 @@ extern byte*		dc_translation;
 // Span blitting for rows, floor/ceiling.
 // No Sepctre effect needed.
 void 	R_DrawSpan (void);
+void	R_DrawSpanLow (void);
 
 
 void
