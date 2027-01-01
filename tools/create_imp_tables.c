@@ -188,7 +188,7 @@ static void write_audio_table(FILE* file, const char* name)
 
     fputs("         0, // disabled\n", file);
 
-    double key = 33.5;
+    double key = 33.0;
     for (int i = 1; i != 128; ++i)
     {
 	double freq = pow(2.0, (key - 49) / 12.0) * 440.0;

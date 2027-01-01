@@ -115,10 +115,17 @@ endif()
 target_include_directories(encode-font PRIVATE tools)
 
 add_executable(create-imp-tables tools/create_imp_tables.c)
-target_compile_definitions(create-imp-tables PRIVATE TT_FREQUENCY=${TT_FREQUENCY})
+target_compile_definitions(create-imp-tables PRIVATE TT_FREQUENCY=${TT_IMP_FREQUENCY})
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
     target_compile_options(create-imp-tables PRIVATE -Wall -W -Wextra -Wpedantic)
     target_link_libraries(create-imp-tables PRIVATE m)
+endif()
+
+add_executable(create-asteroids-tables tools/create_asteroids_tables.c)
+target_compile_definitions(create-asteroids-tables PRIVATE TT_FREQUENCY=${TT_ASTEROIDS_FREQUENCY})
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID MATCHES "Clang")
+    target_compile_options(create-asteroids-tables PRIVATE -Wall -W -Wextra -Wpedantic)
+    target_link_libraries(create-asteroids-tables PRIVATE m)
 endif()
 
 add_executable(create-fixedmul-table tools/create_fixedmul_table.c)
@@ -266,6 +273,13 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/muldi3.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/video_interrupt_handler.S
 	${CMAKE_CURRENT_BINARY_DIR}/asteroids_font.c
+	${CMAKE_CURRENT_BINARY_DIR}/asteroids_tables.c
+    )
+
+    add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/asteroids_tables.c
+        COMMAND $<TARGET_FILE:create-asteroids-tables> ${CMAKE_CURRENT_BINARY_DIR}/asteroids_tables.c ${CMAKE_CURRENT_BINARY_DIR}/asteroids_tables.h
+        DEPENDS $<TARGET_FILE:create-asteroids-tables>
     )
 
     add_custom_command(
