@@ -18,6 +18,10 @@ Audio is PC speaker.
 
 Input unfortunately does not work.
 
+![TT-Doom for Imp SoC](docs/tt-doom-imp2.png)
+
+![TT-Doom for Imp SoC](docs/tt-doom-imp2.png)
+
 ### Optimization history
 
 | Commit     | Demo 1 | Demo 2 | Demo 3 | Description                                                          |
@@ -50,3 +54,9 @@ Audio is using the PWL Synth peripheral by Tovio Henningsson.
 Inputs is using the Gamepad Pmod peripheral by Mike Bell.
 
 Current frame rate is approximately 1.25 fps in "high" resolution mode.
+
+![TT-Doom for Asteroids SoC](docs/tt-doom-asteroids1.png)
+
+![TT-Doom for Asteroids SoC](docs/tt-doom-asteroids2.png)
+
+
