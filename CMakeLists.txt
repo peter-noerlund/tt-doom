@@ -262,6 +262,7 @@ if(riscv-compiler_FOUND AND riscv-picolibc_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_input.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_finish_update.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_sound.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_sound.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_timer.S
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/i_video.c
         ${CMAKE_CURRENT_SOURCE_DIR}/src/asteroids/init.S

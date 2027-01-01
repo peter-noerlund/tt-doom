@@ -1,10 +1,14 @@
 #include "d_main.h"
 #include "m_argv.h"
 
+#include "i_sound.h"
+
 #include "asteroids.h"
 
 #include <stdint.h>
 #include <stdio.h>
+
+uint8_t song[1024];
 
 int main()
 {

@@ -6,5 +6,6 @@
 #define X6_BACKUP       -1004
 #define X7_BACKUP       -1000
 #define X8_BACKUP       -996
-
-
+#define AUDIO_PTR	-992
+#define AUDIO_END	-988
+#define AUDIO_TBL	-960

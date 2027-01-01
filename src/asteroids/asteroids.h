@@ -11,3 +11,4 @@ void asteroids_init_video();
 void asteroids_deinit_video();
 void asteroids_set_video_buffer(const void* ptr);
 void asteroids_console_init();
+void asteroids_start_sound(const void* ptr, const void* end);
